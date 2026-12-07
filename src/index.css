@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --artelia-bg: #F7EFE6;
+  --artelia-surface: #FFFFFF;
+  --artelia-vermilion: #F04432;
+  --artelia-text: #211816;
+  --artelia-muted: #756A64;
+  --artelia-border: #E8DDD3;
+  --artelia-accent: #D7F36A;
+}
+
+.dark {
+  --artelia-bg: #171412;
+  --artelia-surface: #24201D;
+  --artelia-vermilion: #FF624C;
+  --artelia-text: #F7EFE6;
+  --artelia-muted: #B9ACA3;
+  --artelia-border: #39312C;
+  --artelia-accent: #D7F36A;
+}
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(117, 106, 100, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(240, 68, 50, 0.5);
+}

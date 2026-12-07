@@ -1,0 +1,2618 @@
+{
+  "schemaVersion": 4,
+  "profiles": [
+    {
+      "id": "prof-soraia",
+      "username": "soraia.vane",
+      "displayName": "Soraia Vane",
+      "bio": "Mixed-media painter and spatial material researcher working between Lisbon and Basel. Exploring raw linen, mineral pigments, and architectural gesture.",
+      "location": "Lisbon, Portugal",
+      "avatarUrl": "/src/assets/images/art_editorial_portrait_1796490067834.jpg",
+      "coverUrl": "/src/assets/images/art_kinetic_monolith_1796490065518.jpg",
+      "availabilityStatus": "open_to_commissions",
+      "isEmerging": false,
+      "websiteUrl": "https://soraiavane.studio",
+      "socialLinks": [
+        {
+          "id": "sl-1",
+          "platform": "Instagram",
+          "url": "https://instagram.com/soraia.vane"
+        },
+        {
+          "id": "sl-2",
+          "platform": "Behance",
+          "url": "https://behance.net/soraiavane"
+        }
+      ],
+      "experiences": [
+        {
+          "id": "exp-1",
+          "role": "Visiting Material Researcher",
+          "organization": "Atelier Lisbonne",
+          "period": "2024 – Present",
+          "description": "Directing large-scale architectural pigment studies and raw textile surface commissions."
+        }
+      ],
+      "creativeNotes": "Open to museum commissions, spatial collaborations, and architectural material research.",
+      "followerCount": 1840,
+      "followingCount": 142,
+      "createdAt": "2025-03-14T10:00:00Z"
+    },
+    {
+      "id": "prof-kenji",
+      "username": "kenji.mori",
+      "displayName": "Kenji Takahashi",
+      "bio": "Architectural photographer and spatial light director documenting quiet concrete pavilions, timber thresholds, and volumetric museum installations.",
+      "location": "Kyoto, Japan",
+      "avatarUrl": "",
+      "coverUrl": "/src/assets/images/art_liminal_pavilion_1796490066333.jpg",
+      "availabilityStatus": "available_for_hire",
+      "isEmerging": false,
+      "websiteUrl": "https://takahashi-space.jp",
+      "socialLinks": [
+        {
+          "id": "sl-3",
+          "platform": "Instagram",
+          "url": "https://instagram.com/kenji.mori"
+        }
+      ],
+      "experiences": [
+        {
+          "id": "exp-2",
+          "role": "Principal Architectural Photographer",
+          "organization": "Takahashi Spatial Archive",
+          "period": "2021 – Present",
+          "description": "Documenting museums, pavilions, and public spatial installations across Japan and Europe."
+        }
+      ],
+      "creativeNotes": "Available globally for architectural monographs and volumetric light direction.",
+      "followerCount": 2410,
+      "followingCount": 98,
+      "createdAt": "2025-02-02T09:00:00Z"
+    },
+    {
+      "id": "prof-amara",
+      "username": "amara.okoro",
+      "displayName": "Amara Okoro",
+      "bio": "Sculptural textile designer and ceramicist crafting pleated raw silk volumes, hand-stitched wool forms, and reduction-fired stoneware.",
+      "location": "Lagos / London",
+      "avatarUrl": "",
+      "coverUrl": "/src/assets/images/art_woven_chromatics_1796490066742.jpg",
+      "availabilityStatus": "open_to_commissions",
+      "isEmerging": true,
+      "websiteUrl": "https://amaraokoro.com",
+      "socialLinks": [
+        {
+          "id": "sl-4",
+          "platform": "Instagram",
+          "url": "https://instagram.com/amara.okoro"
+        }
+      ],
+      "experiences": [],
+      "creativeNotes": "Working across Lagos and London on sculptural couture and wood-fired vessels.",
+      "followerCount": 965,
+      "followingCount": 214,
+      "createdAt": "2025-06-19T14:30:00Z"
+    },
+    {
+      "id": "prof-elena",
+      "username": "elena.rostova",
+      "displayName": "Elena Rostova",
+      "bio": "Creative director & curator at Atelier Nord. Commissioning spatial installations, kinetic typography, and sound-reactive architectural works for cultural institutions.",
+      "location": "Berlin, Germany",
+      "avatarUrl": "",
+      "coverUrl": "/src/assets/images/art_chromatic_drift_1796490067990.jpg",
+      "availabilityStatus": "curating_and_hiring",
+      "isEmerging": false,
+      "websiteUrl": "https://ateliernord.berlin",
+      "socialLinks": [
+        {
+          "id": "sl-5",
+          "platform": "LinkedIn",
+          "url": "https://linkedin.com/in/elena-rostova"
+        }
+      ],
+      "experiences": [
+        {
+          "id": "exp-3",
+          "role": "Curator & Creative Director",
+          "organization": "Atelier Nord",
+          "period": "2020 – Present",
+          "description": "Commissioning multidisciplinary artists for biennial cultural retrospectives."
+        }
+      ],
+      "creativeNotes": "Actively hiring spatial designers and commissioning original museum pieces.",
+      "followerCount": 3120,
+      "followingCount": 310,
+      "createdAt": "2025-01-10T08:00:00Z"
+    },
+    {
+      "id": "prof-mateo",
+      "username": "mateo.solis",
+      "displayName": "Mateo Solís",
+      "bio": "Electroacoustic composer and botanical ink illustrator translating resonant room acoustics into ink-wash graphic scores.",
+      "location": "Mexico City, Mexico",
+      "avatarUrl": "",
+      "coverUrl": "",
+      "availabilityStatus": "open_to_commissions",
+      "isEmerging": true,
+      "websiteUrl": "https://solis-sound.mx",
+      "socialLinks": [
+        {
+          "id": "sl-6",
+          "platform": "SoundCloud",
+          "url": "https://soundcloud.com/mateosolis"
+        }
+      ],
+      "experiences": [],
+      "creativeNotes": "Available for film scoring, exhibition soundscapes, and ink monograph commissions.",
+      "followerCount": 680,
+      "followingCount": 175,
+      "createdAt": "2025-09-05T16:00:00Z"
+    }
+  ],
+  "accounts": [
+    {
+      "profileId": "prof-soraia",
+      "email": "soraia.vane@artelia.gallery",
+      "passwordHash": "6447dab090359e5789ffbb948cc4e7b5:c1225c2118dfd5982cf81c862aaf941eed0cf1f82df614d87e5b4ae401a7d6b1ff56650c9922fc27c3e547914a8ef78d0cab7dd131acb59dcb106c964bef2935"
+    },
+    {
+      "profileId": "prof-kenji",
+      "email": "kenji.mori@artelia.gallery",
+      "passwordHash": "6447dab090359e5789ffbb948cc4e7b5:c1225c2118dfd5982cf81c862aaf941eed0cf1f82df614d87e5b4ae401a7d6b1ff56650c9922fc27c3e547914a8ef78d0cab7dd131acb59dcb106c964bef2935"
+    },
+    {
+      "profileId": "prof-amara",
+      "email": "amara.okoro@artelia.gallery",
+      "passwordHash": "6447dab090359e5789ffbb948cc4e7b5:c1225c2118dfd5982cf81c862aaf941eed0cf1f82df614d87e5b4ae401a7d6b1ff56650c9922fc27c3e547914a8ef78d0cab7dd131acb59dcb106c964bef2935"
+    },
+    {
+      "profileId": "prof-elena",
+      "email": "elena.rostova@artelia.gallery",
+      "passwordHash": "6447dab090359e5789ffbb948cc4e7b5:c1225c2118dfd5982cf81c862aaf941eed0cf1f82df614d87e5b4ae401a7d6b1ff56650c9922fc27c3e547914a8ef78d0cab7dd131acb59dcb106c964bef2935"
+    },
+    {
+      "profileId": "prof-mateo",
+      "email": "mateo.solis@artelia.gallery",
+      "passwordHash": "6447dab090359e5789ffbb948cc4e7b5:c1225c2118dfd5982cf81c862aaf941eed0cf1f82df614d87e5b4ae401a7d6b1ff56650c9922fc27c3e547914a8ef78d0cab7dd131acb59dcb106c964bef2935"
+    }
+  ],
+  "disciplines": [
+    {
+      "id": "disc-visual",
+      "slug": "visual-art",
+      "name": "Visual Art",
+      "description": "Mixed media, printmaking, and tactile canvas studies.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-illustration",
+      "slug": "illustration",
+      "name": "Illustration",
+      "description": "Botanical ink plates, narrative monographs, and expressive line.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-animation",
+      "slug": "animation",
+      "name": "Animation",
+      "description": "Frame-by-frame motion studies and kinetic typography reels.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-photography",
+      "slug": "photography",
+      "name": "Photography",
+      "description": "Fine art, architectural documentation, and analog darkroom prints.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-digital",
+      "slug": "digital-art",
+      "name": "Digital Art",
+      "description": "Generative systems, digital painting, and screen-based fine art.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-painting",
+      "slug": "painting",
+      "name": "Painting",
+      "description": "Oil, acrylic, mineral pigments, and experimental canvas practice.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-graphic",
+      "slug": "graphic-design",
+      "name": "Graphic Design",
+      "description": "Visual identity, poster craft, publication systems, and layout.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-fashion",
+      "slug": "fashion",
+      "name": "Fashion",
+      "description": "Avant-garde draping, woven fibers, and sculptural garments.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-arch",
+      "slug": "architecture",
+      "name": "Architecture",
+      "description": "Spatial pavilions, stone geometry, and daylight studies.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-music",
+      "slug": "music",
+      "name": "Music & Sound",
+      "description": "Electroacoustic scores, spatial soundscapes, and ambient synthesis.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-film",
+      "slug": "film",
+      "name": "Film & Video",
+      "description": "Cinema, experimental short film, cinematography, and color grading.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-3d",
+      "slug": "3d",
+      "name": "3D Art & Spatial",
+      "description": "Light installations, procedural materiality, and digital sculpture.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-design",
+      "slug": "design",
+      "name": "Design & Type",
+      "description": "Editorial typography, exhibition systems, and object design.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-sculpture",
+      "slug": "sculpture",
+      "name": "Sculpture",
+      "description": "Hand-thrown stoneware, cast bronze, and spatial vessels.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "disc-modelling",
+      "slug": "modelling",
+      "name": "Modelling",
+      "description": "Editorial, runway, movement, and visual campaign performance.",
+      "isCustom": false
+    },
+    {
+      "id": "disc-beauty",
+      "slug": "beauty-makeup",
+      "name": "Beauty & Makeup",
+      "description": "Editorial makeup artistry, prosthetics, hair sculpting, and look direction.",
+      "isCustom": false
+    },
+    {
+      "id": "disc-interior",
+      "slug": "interior-design",
+      "name": "Interior Design",
+      "description": "Spatial curation, bespoke furniture, lighting, and tactile environments.",
+      "isCustom": false
+    },
+    {
+      "id": "disc-dance",
+      "slug": "dance-performance",
+      "name": "Dance & Performance",
+      "description": "Choreography, live movement studies, stagecraft, and performance art.",
+      "isCustom": false
+    },
+    {
+      "id": "disc-crafts",
+      "slug": "crafts",
+      "name": "Crafts & Ceramics",
+      "description": "Hand-thrown stoneware, woodworking, weaving, metalcraft, and object making.",
+      "isCustom": false
+    },
+    {
+      "id": "disc-other",
+      "slug": "other",
+      "name": "Other",
+      "description": "Cross-disciplinary, hybrid, and emerging creative practices.",
+      "isCustom": false
+    }
+  ],
+  "profileDisciplines": [
+    {
+      "profileId": "prof-soraia",
+      "disciplineId": "disc-visual",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-soraia",
+      "disciplineId": "disc-sculpture",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-kenji",
+      "disciplineId": "disc-arch",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-kenji",
+      "disciplineId": "disc-photography",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-kenji",
+      "disciplineId": "disc-3d",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-amara",
+      "disciplineId": "disc-fashion",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-amara",
+      "disciplineId": "disc-sculpture",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-elena",
+      "disciplineId": "disc-design",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-elena",
+      "disciplineId": "disc-3d",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-elena",
+      "disciplineId": "disc-animation",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-mateo",
+      "disciplineId": "disc-music",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-mateo",
+      "disciplineId": "disc-illustration",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-mateo",
+      "disciplineId": "disc-animation",
+      "sortOrder": 2
+    }
+  ],
+  "skills": [
+    {
+      "id": "sk-char",
+      "slug": "character-design",
+      "name": "Character Design",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-typo",
+      "slug": "typography",
+      "name": "Typography",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-motion",
+      "slug": "motion-graphics",
+      "name": "Motion Graphics",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-dpaint",
+      "slug": "digital-painting",
+      "name": "Digital Painting",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-3dmod",
+      "slug": "3d-modelling",
+      "name": "3D Modelling",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-edit",
+      "slug": "editing",
+      "name": "Editing",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-artdir",
+      "slug": "art-direction",
+      "name": "Art Direction",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-archphoto",
+      "slug": "architectural-photography",
+      "name": "Architectural Photography",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-daylight",
+      "slug": "daylight-studies",
+      "name": "Daylight Studies",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-volumetric",
+      "slug": "volumetric-lighting",
+      "name": "Volumetric Lighting",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-impasto",
+      "slug": "mineral-impasto",
+      "name": "Mineral Impasto",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-canvas",
+      "slug": "large-scale-canvas",
+      "name": "Large-Scale Canvas",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-curation",
+      "slug": "exhibition-curation",
+      "name": "Exhibition Curation",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-exdir",
+      "slug": "exhibition-direction",
+      "name": "Exhibition Direction",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-edsys",
+      "slug": "editorial-systems",
+      "name": "Editorial Systems",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-draping",
+      "slug": "zero-waste-draping",
+      "name": "Zero-Waste Draping",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-stoneware",
+      "slug": "reduction-stoneware",
+      "name": "Reduction Stoneware",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-dyeing",
+      "slug": "natural-dyeing",
+      "name": "Natural Dyeing",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-audio",
+      "slug": "spatial-audio",
+      "name": "Spatial Audio",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-notation",
+      "slug": "graphic-notation",
+      "name": "Graphic Notation",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-sumi",
+      "slug": "sumi-ink",
+      "name": "Sumi Ink",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "sk-10855602",
+      "slug": "talent-commissioning",
+      "name": "Talent Commissioning",
+      "isCustom": true,
+      "createdBy": "prof-elena"
+    },
+    {
+      "id": "sk-vedit",
+      "slug": "video-editing",
+      "name": "Video Editing",
+      "isCustom": false
+    },
+    {
+      "id": "sk-styling",
+      "slug": "styling",
+      "name": "Styling",
+      "isCustom": false
+    },
+    {
+      "id": "sk-makeup",
+      "slug": "makeup-artistry",
+      "name": "Makeup Artistry",
+      "isCustom": false
+    },
+    {
+      "id": "sk-modelling",
+      "slug": "modelling",
+      "name": "Modelling",
+      "isCustom": false
+    },
+    {
+      "id": "sk-sewing",
+      "slug": "sewing",
+      "name": "Sewing",
+      "isCustom": false
+    },
+    {
+      "id": "sk-pattern",
+      "slug": "pattern-cutting",
+      "name": "Pattern Cutting",
+      "isCustom": false
+    },
+    {
+      "id": "sk-choreo",
+      "slug": "choreography",
+      "name": "Choreography",
+      "isCustom": false
+    },
+    {
+      "id": "sk-set",
+      "slug": "set-design",
+      "name": "Set Design",
+      "isCustom": false
+    }
+  ],
+  "profileSkills": [
+    {
+      "profileId": "prof-soraia",
+      "skillId": "sk-impasto",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-soraia",
+      "skillId": "sk-canvas",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-soraia",
+      "skillId": "sk-curation",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-kenji",
+      "skillId": "sk-archphoto",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-kenji",
+      "skillId": "sk-daylight",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-kenji",
+      "skillId": "sk-volumetric",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-amara",
+      "skillId": "sk-draping",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-amara",
+      "skillId": "sk-stoneware",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-amara",
+      "skillId": "sk-dyeing",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-elena",
+      "skillId": "sk-exdir",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-elena",
+      "skillId": "sk-10855602",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-elena",
+      "skillId": "sk-edsys",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-mateo",
+      "skillId": "sk-audio",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-mateo",
+      "skillId": "sk-notation",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-mateo",
+      "skillId": "sk-sumi",
+      "sortOrder": 2
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat-canvas",
+      "slug": "canvas",
+      "name": "Canvas",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-acrylic",
+      "slug": "acrylic-paint",
+      "name": "Acrylic Paint",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-oil",
+      "slug": "oil-paint",
+      "name": "Oil Paint",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-watercolour",
+      "slug": "watercolour",
+      "name": "Watercolour",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-clay",
+      "slug": "clay",
+      "name": "Clay",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-stoneware",
+      "slug": "stoneware",
+      "name": "Stoneware",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-wood",
+      "slug": "wood",
+      "name": "Wood",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-ink",
+      "slug": "ink",
+      "name": "Ink",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-fabric",
+      "slug": "fabric",
+      "name": "Fabric",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-linen",
+      "slug": "raw-linen",
+      "name": "Raw Linen",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-silk",
+      "slug": "raw-silk",
+      "name": "Raw Silk",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-charcoal",
+      "slug": "charcoal",
+      "name": "Charcoal",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-gesso",
+      "slug": "limestone-gesso",
+      "name": "Limestone Gesso",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-sumi",
+      "slug": "japanese-sumi-ink",
+      "name": "Japanese Sumi Ink",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-rag",
+      "slug": "cotton-rag-paper",
+      "name": "Cotton Rag Paper",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "mat-metal",
+      "slug": "metal",
+      "name": "Metal",
+      "isCustom": false
+    },
+    {
+      "id": "mat-stone",
+      "slug": "stone",
+      "name": "Stone",
+      "isCustom": false
+    },
+    {
+      "id": "mat-paper",
+      "slug": "paper",
+      "name": "Paper",
+      "isCustom": false
+    }
+  ],
+  "profileMaterials": [
+    {
+      "profileId": "prof-soraia",
+      "materialId": "mat-linen",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-soraia",
+      "materialId": "mat-charcoal",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-soraia",
+      "materialId": "mat-gesso",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-amara",
+      "materialId": "mat-silk",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-amara",
+      "materialId": "mat-clay",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-amara",
+      "materialId": "mat-stoneware",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-amara",
+      "materialId": "mat-fabric",
+      "sortOrder": 3
+    },
+    {
+      "profileId": "prof-mateo",
+      "materialId": "mat-sumi",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-mateo",
+      "materialId": "mat-rag",
+      "sortOrder": 1
+    }
+  ],
+  "tools": [
+    {
+      "id": "tool-blender",
+      "slug": "blender",
+      "name": "Blender",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-procreate",
+      "slug": "procreate",
+      "name": "Procreate",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-photoshop",
+      "slug": "photoshop",
+      "name": "Photoshop",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-illustrator",
+      "slug": "illustrator",
+      "name": "Illustrator",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-figma",
+      "slug": "figma",
+      "name": "Figma",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-c4d",
+      "slug": "cinema-4d",
+      "name": "Cinema 4D",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-ae",
+      "slug": "after-effects",
+      "name": "After Effects",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-td",
+      "slug": "touchdesigner",
+      "name": "TouchDesigner",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-leica",
+      "slug": "leica-sl3",
+      "name": "Leica SL3",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-hasselblad",
+      "slug": "hasselblad-907x",
+      "name": "Hasselblad 907X",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-glyphs",
+      "slug": "glyphs-3",
+      "name": "Glyphs 3",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-max",
+      "slug": "max-msp",
+      "name": "Max/MSP",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-modular",
+      "slug": "modular-synth",
+      "name": "Modular Synth",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-kiln",
+      "slug": "anagama-kiln",
+      "name": "Anagama Kiln",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-loom",
+      "slug": "hand-loom",
+      "name": "Hand Loom",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tool-premiere",
+      "slug": "premiere-pro",
+      "name": "Premiere Pro",
+      "isCustom": false
+    },
+    {
+      "id": "tool-lightroom",
+      "slug": "lightroom",
+      "name": "Lightroom",
+      "isCustom": false
+    },
+    {
+      "id": "tool-clo3d",
+      "slug": "clo-3d",
+      "name": "CLO 3D",
+      "isCustom": false
+    },
+    {
+      "id": "tool-rhino",
+      "slug": "rhino-3d",
+      "name": "Rhino 3D",
+      "isCustom": false
+    },
+    {
+      "id": "tool-ableton",
+      "slug": "ableton-live",
+      "name": "Ableton Live",
+      "isCustom": false
+    },
+    {
+      "id": "tool-logic",
+      "slug": "logic-pro",
+      "name": "Logic Pro",
+      "isCustom": false
+    },
+    {
+      "id": "tool-resolve",
+      "slug": "davinci-resolve",
+      "name": "DaVinci Resolve",
+      "isCustom": false
+    }
+  ],
+  "profileTools": [
+    {
+      "profileId": "prof-kenji",
+      "toolId": "tool-leica",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-kenji",
+      "toolId": "tool-hasselblad",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-kenji",
+      "toolId": "tool-td",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-amara",
+      "toolId": "tool-kiln",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-amara",
+      "toolId": "tool-loom",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-elena",
+      "toolId": "tool-figma",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-elena",
+      "toolId": "tool-blender",
+      "sortOrder": 1
+    },
+    {
+      "profileId": "prof-elena",
+      "toolId": "tool-glyphs",
+      "sortOrder": 2
+    },
+    {
+      "profileId": "prof-mateo",
+      "toolId": "tool-max",
+      "sortOrder": 0
+    },
+    {
+      "profileId": "prof-mateo",
+      "toolId": "tool-modular",
+      "sortOrder": 1
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-1",
+      "profileId": "prof-soraia",
+      "title": "Kunsthalle Basel Materiality Residency",
+      "achievementType": "award",
+      "institution": "Kunsthalle Basel",
+      "year": 2025,
+      "yearOrDate": "2025",
+      "description": "",
+      "evidenceUrl": "",
+      "certificateUrl": ""
+    },
+    {
+      "id": "ach-2",
+      "profileId": "prof-soraia",
+      "title": "MAAT Lisbon Emerging Monograph Prize",
+      "achievementType": "award",
+      "institution": "MAAT Museum",
+      "year": 2024,
+      "yearOrDate": "2024",
+      "description": "",
+      "evidenceUrl": "",
+      "certificateUrl": ""
+    },
+    {
+      "id": "ach-3",
+      "profileId": "prof-kenji",
+      "title": "Venice Architecture Biennale Exhibitor",
+      "achievementType": "award",
+      "institution": "La Biennale di Venezia",
+      "year": 2025,
+      "yearOrDate": "2025",
+      "description": "",
+      "evidenceUrl": "",
+      "certificateUrl": ""
+    },
+    {
+      "id": "ach-4",
+      "profileId": "prof-amara",
+      "title": "Somerset House Textile Fellow",
+      "achievementType": "award",
+      "institution": "Somerset House Studios",
+      "year": 2026,
+      "yearOrDate": "2026",
+      "description": "",
+      "evidenceUrl": "",
+      "certificateUrl": ""
+    },
+    {
+      "id": "ach-5",
+      "profileId": "prof-elena",
+      "title": "European Museum Design Jury Member",
+      "achievementType": "award",
+      "institution": "EMYA",
+      "year": 2025,
+      "yearOrDate": "2025",
+      "description": "",
+      "evidenceUrl": "",
+      "certificateUrl": ""
+    },
+    {
+      "id": "ach-6",
+      "profileId": "prof-mateo",
+      "title": "Mutek Sound Spatial Grant",
+      "achievementType": "award",
+      "institution": "MUTEK MX",
+      "year": 2026,
+      "yearOrDate": "2026",
+      "description": "",
+      "evidenceUrl": "",
+      "certificateUrl": ""
+    }
+  ],
+  "artworks": [
+    {
+      "id": "art-1",
+      "artistId": "prof-soraia",
+      "disciplineId": "disc-visual",
+      "disciplineSlug": "visual-art",
+      "title": "Earthen Cadence IV",
+      "description": "Raw unprimed Belgian linen layered with hand-ground limestone impasto, burnt ochre washes, and a single vermilion architectural diagonal.",
+      "processNotes": "Built over six weeks by allowing mineral pigment layers to cure in coastal humidity before scoring charcoal vectors.",
+      "mediumType": "image",
+      "dimensionsOrSpec": "140 × 105 cm · Linen & Mineral Pigment",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": true,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 184,
+      "commentCount": 2,
+      "createdAt": "2026-11-28T11:20:00Z"
+    },
+    {
+      "id": "art-2",
+      "artistId": "prof-kenji",
+      "disciplineId": "disc-arch",
+      "disciplineSlug": "architecture",
+      "title": "Liminal Travertine Pavilion",
+      "description": "Study of late-afternoon shadow geometry across board-formed concrete and honed travertine stone thresholds beside a still reflecting basin.",
+      "processNotes": "Photographed over three consecutive equinox afternoons at 16:40 solar azimuth without artificial fill.",
+      "mediumType": "image",
+      "dimensionsOrSpec": "Archival Pigment Print · 90 × 120 cm",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": true,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 247,
+      "commentCount": 1,
+      "createdAt": "2026-11-25T15:40:00Z"
+    },
+    {
+      "id": "art-3",
+      "artistId": "prof-amara",
+      "disciplineId": "disc-fashion",
+      "disciplineSlug": "fashion",
+      "title": "Woven Chromatics — Look 03",
+      "description": "Zero-waste sculptural drape uniting sun-pleated raw ivory silk with felted obsidian wool, joined externally by exposed vermilion blanket stitching.",
+      "processNotes": "Draped directly on a hand-cast plaster torso without paper patterns; every seam functions simultaneously as structural armature and ornament.",
+      "mediumType": "image",
+      "dimensionsOrSpec": "Raw Silk & Felted Merino · Edition of 1",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": true,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 162,
+      "commentCount": 1,
+      "createdAt": "2026-11-22T18:10:00Z"
+    },
+    {
+      "id": "art-4",
+      "artistId": "prof-amara",
+      "disciplineId": "disc-sculpture",
+      "disciplineSlug": "sculpture",
+      "title": "Nocturne Stoneware Trio",
+      "description": "Three wood-fired stoneware vessels exploring iron-oxide matte obsidian against raw terracotta clay bodies on fractured limestone.",
+      "processNotes": "Fired for 54 hours in an anagama wood kiln; ash deposits created the asymmetric charcoal slip gradient.",
+      "mediumType": "image",
+      "dimensionsOrSpec": "Stoneware & Iron Glaze · 38 cm max height",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": false,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 139,
+      "commentCount": 0,
+      "createdAt": "2026-11-19T12:00:00Z"
+    },
+    {
+      "id": "art-5",
+      "artistId": "prof-kenji",
+      "disciplineId": "disc-3d",
+      "disciplineSlug": "3d",
+      "title": "Chromatic Drift (Volumetric Study)",
+      "description": "Architectural laser and haze installation bisecting a monolithic concrete hall with intersecting amber and vermilion light planes.",
+      "processNotes": "Real-time DMX beam calibration synchronized to low-frequency sub-bass resonances within the turbine room.",
+      "mediumType": "3d_render",
+      "dimensionsOrSpec": "Spatial Installation · 28 × 14 × 9 m",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": true,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 298,
+      "commentCount": 1,
+      "createdAt": "2026-11-15T20:00:00Z"
+    },
+    {
+      "id": "art-6",
+      "artistId": "prof-soraia",
+      "disciplineId": "disc-photography",
+      "disciplineSlug": "photography",
+      "title": "Atelier Afternoon — Clay & Window Light",
+      "description": "Silver-gelatin inspired documentary portrait capturing wet clay modeling under tall northern industrial studio glazing.",
+      "processNotes": "Shot on 35mm monochrome stock pushed one stop to preserve tactile skin and raw plaster grain.",
+      "mediumType": "image",
+      "dimensionsOrSpec": "35mm Monochrome · Digital Master",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": false,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 118,
+      "commentCount": 0,
+      "createdAt": "2026-11-11T09:30:00Z"
+    },
+    {
+      "id": "art-7",
+      "artistId": "prof-elena",
+      "disciplineId": "disc-design",
+      "disciplineSlug": "design",
+      "title": "Modular Monograph Specimen 09",
+      "description": "Generative Swiss-editorial grid system exploring kinetic baseline shifts and asymmetrical vermilion index markers for contemporary art catalogs.",
+      "processNotes": "Constructed with variable optical-size serif specimens and algorithmic golden-section column ratios.",
+      "mediumType": "multimedia",
+      "dimensionsOrSpec": "Editorial System · Interactive Vector",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": false,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 94,
+      "commentCount": 0,
+      "createdAt": "2026-11-08T14:00:00Z"
+    },
+    {
+      "id": "art-8",
+      "artistId": "prof-mateo",
+      "disciplineId": "disc-music",
+      "disciplineSlug": "music",
+      "title": "Resonance for Concrete & Bowed Brass",
+      "description": "45-second spatial electroacoustic score accompanied by a live harmonic amplitude notation plate.",
+      "processNotes": "Recorded inside an empty cistern in Chapultepec using contact microphones on tensioned brass wire.",
+      "mediumType": "audio",
+      "dimensionsOrSpec": "24-bit Spatial Audio · 00:45 Loop",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": false,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 112,
+      "commentCount": 1,
+      "createdAt": "2026-11-05T17:20:00Z"
+    },
+    {
+      "id": "art-9",
+      "artistId": "prof-mateo",
+      "disciplineId": "disc-illustration",
+      "disciplineSlug": "illustration",
+      "title": "Botanical Fracture Plate II",
+      "description": "Sumi ink and dry-brush botanical rhythm study mapping wind stress across agave and wild reed silhouettes.",
+      "processNotes": "Drawn in single breath intervals on handmade cotton rag paper with walnut and sumi inks.",
+      "mediumType": "image",
+      "dimensionsOrSpec": "Sumi Ink on Cotton Rag · 50 × 70 cm",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": false,
+      "isCurated": false,
+      "ownershipDeclared": true,
+      "likeCount": 87,
+      "commentCount": 0,
+      "createdAt": "2026-11-02T10:15:00Z"
+    },
+    {
+      "id": "art-10",
+      "artistId": "prof-elena",
+      "disciplineId": "disc-animation",
+      "disciplineSlug": "animation",
+      "title": "Harmonic Pendulum Loop",
+      "description": "Continuous 24fps phase-shifted geometric motion study exploring counter-rotating vermilion arcs and orbital stillness.",
+      "processNotes": "Built from custom easing curves inspired by mid-century kinetic wire sculptures.",
+      "mediumType": "animation",
+      "dimensionsOrSpec": "60fps Procedural Motion · Loop",
+      "yearCreated": 2026,
+      "visibility": "public",
+      "isFeatured": false,
+      "isCurated": true,
+      "ownershipDeclared": true,
+      "likeCount": 146,
+      "commentCount": 0,
+      "createdAt": "2026-10-29T13:45:00Z"
+    }
+  ],
+  "artworkMedia": [
+    {
+      "id": "med-1",
+      "artworkId": "art-1",
+      "mediaUrl": "/src/assets/images/art_kinetic_monolith_1796490065518.jpg",
+      "mimeType": "image/jpeg",
+      "aspectRatio": "3:4",
+      "caption": "Installed under warm museum tungsten spots."
+    },
+    {
+      "id": "med-2",
+      "artworkId": "art-2",
+      "mediaUrl": "/src/assets/images/art_liminal_pavilion_1796490066333.jpg",
+      "mimeType": "image/jpeg",
+      "aspectRatio": "4:3",
+      "caption": "West courtyard threshold at 16:42."
+    },
+    {
+      "id": "med-3",
+      "artworkId": "art-3",
+      "mediaUrl": "/src/assets/images/art_woven_chromatics_1796490066742.jpg",
+      "mimeType": "image/jpeg",
+      "aspectRatio": "3:4",
+      "caption": "Studio documentation on limestone plinth."
+    },
+    {
+      "id": "med-4",
+      "artworkId": "art-4",
+      "mediaUrl": "/src/assets/images/art_nocturne_ceramics_1796490067601.jpg",
+      "mimeType": "image/jpeg",
+      "aspectRatio": "1:1",
+      "caption": "Chiaroscuro study in the London studio."
+    },
+    {
+      "id": "med-5",
+      "artworkId": "art-5",
+      "mediaUrl": "/src/assets/images/art_chromatic_drift_1796490067990.jpg",
+      "mimeType": "image/jpeg",
+      "aspectRatio": "16:9",
+      "caption": "Evening viewing during the opening reception."
+    },
+    {
+      "id": "med-6",
+      "artworkId": "art-6",
+      "mediaUrl": "/src/assets/images/art_editorial_portrait_1796490067834.jpg",
+      "mimeType": "image/jpeg",
+      "aspectRatio": "1:1",
+      "caption": "North-facing studio window, 11:15 AM."
+    },
+    {
+      "id": "med-7",
+      "artworkId": "art-7",
+      "mediaUrl": "",
+      "mimeType": "image/svg+xml",
+      "aspectRatio": "3:4",
+      "caption": "Interactive typographic plate IX.",
+      "generativeVariant": "type-specimen"
+    },
+    {
+      "id": "med-8",
+      "artworkId": "art-8",
+      "mediaUrl": "",
+      "mimeType": "audio/wav",
+      "aspectRatio": "4:3",
+      "caption": "Harmonic envelope & acoustic notation.",
+      "generativeVariant": "sound-wave"
+    },
+    {
+      "id": "med-9",
+      "artworkId": "art-9",
+      "mediaUrl": "",
+      "mimeType": "image/svg+xml",
+      "aspectRatio": "3:4",
+      "caption": "Ink plate study II.",
+      "generativeVariant": "botanical-ink"
+    },
+    {
+      "id": "med-10",
+      "artworkId": "art-10",
+      "mediaUrl": "",
+      "mimeType": "video/mp4",
+      "aspectRatio": "1:1",
+      "caption": "Live kinetic motion plate.",
+      "generativeVariant": "motion-reel"
+    }
+  ],
+  "tags": [
+    {
+      "id": "tag-impasto",
+      "slug": "impasto",
+      "name": "impasto",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-linen",
+      "slug": "linen",
+      "name": "linen",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-mineral",
+      "slug": "mineral",
+      "name": "mineral",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-vermilion",
+      "slug": "vermilion",
+      "name": "vermilion",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-architecture",
+      "slug": "architecture",
+      "name": "architecture",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-travertine",
+      "slug": "travertine",
+      "name": "travertine",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-light",
+      "slug": "light",
+      "name": "light",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-textile",
+      "slug": "textile",
+      "name": "textile",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-ceramics",
+      "slug": "ceramics",
+      "name": "ceramics",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-spatial",
+      "slug": "spatial",
+      "name": "spatial",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-typography",
+      "slug": "typography",
+      "name": "typography",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-sound-art",
+      "slug": "sound-art",
+      "name": "sound-art",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-illustration",
+      "slug": "illustration",
+      "name": "illustration",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-animation",
+      "slug": "animation",
+      "name": "animation",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-portrait",
+      "slug": "portrait",
+      "name": "portrait",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-f7e9c7eb",
+      "slug": "brutalism",
+      "name": "brutalism",
+      "isCustom": true,
+      "createdBy": "prof-kenji"
+    },
+    {
+      "id": "tag-f9c59471",
+      "slug": "couture",
+      "name": "couture",
+      "isCustom": true,
+      "createdBy": "prof-amara"
+    },
+    {
+      "id": "tag-8b4f90b4",
+      "slug": "draping",
+      "name": "draping",
+      "isCustom": true,
+      "createdBy": "prof-amara"
+    },
+    {
+      "id": "tag-f53e844a",
+      "slug": "silk",
+      "name": "silk",
+      "isCustom": true,
+      "createdBy": "prof-amara"
+    },
+    {
+      "id": "tag-7b230b0c",
+      "slug": "stoneware",
+      "name": "stoneware",
+      "isCustom": true,
+      "createdBy": "prof-amara"
+    },
+    {
+      "id": "tag-0ffd9378",
+      "slug": "vessels",
+      "name": "vessels",
+      "isCustom": true,
+      "createdBy": "prof-amara"
+    },
+    {
+      "id": "tag-6f6075d0",
+      "slug": "clay",
+      "name": "clay",
+      "isCustom": true,
+      "createdBy": "prof-amara"
+    },
+    {
+      "id": "tag-579b0d98",
+      "slug": "light-art",
+      "name": "light-art",
+      "isCustom": true,
+      "createdBy": "prof-kenji"
+    },
+    {
+      "id": "tag-d87d0dca",
+      "slug": "installation",
+      "name": "installation",
+      "isCustom": true,
+      "createdBy": "prof-kenji"
+    },
+    {
+      "id": "tag-777827fa",
+      "slug": "3d",
+      "name": "3d",
+      "isCustom": true,
+      "createdBy": "prof-kenji"
+    },
+    {
+      "id": "tag-6ac43208",
+      "slug": "monochrome",
+      "name": "monochrome",
+      "isCustom": true,
+      "createdBy": "prof-soraia"
+    },
+    {
+      "id": "tag-07261309",
+      "slug": "atelier",
+      "name": "atelier",
+      "isCustom": true,
+      "createdBy": "prof-soraia"
+    },
+    {
+      "id": "tag-7662fe05",
+      "slug": "documentary",
+      "name": "documentary",
+      "isCustom": true,
+      "createdBy": "prof-soraia"
+    },
+    {
+      "id": "tag-9c584bf8",
+      "slug": "editorial",
+      "name": "editorial",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "tag-b5b47f63",
+      "slug": "grid",
+      "name": "grid",
+      "isCustom": true,
+      "createdBy": "prof-elena"
+    },
+    {
+      "id": "tag-10a03e1a",
+      "slug": "poster",
+      "name": "poster",
+      "isCustom": true,
+      "createdBy": "prof-elena"
+    },
+    {
+      "id": "tag-20e289c0",
+      "slug": "electroacoustic",
+      "name": "electroacoustic",
+      "isCustom": true,
+      "createdBy": "prof-mateo"
+    },
+    {
+      "id": "tag-3dd865b8",
+      "slug": "score",
+      "name": "score",
+      "isCustom": true,
+      "createdBy": "prof-mateo"
+    },
+    {
+      "id": "tag-c1920bc4",
+      "slug": "ambient",
+      "name": "ambient",
+      "isCustom": true,
+      "createdBy": "prof-mateo"
+    },
+    {
+      "id": "tag-2d05c307",
+      "slug": "ink",
+      "name": "ink",
+      "isCustom": true,
+      "createdBy": "prof-mateo"
+    },
+    {
+      "id": "tag-b548d1a4",
+      "slug": "botanical",
+      "name": "botanical",
+      "isCustom": true,
+      "createdBy": "prof-mateo"
+    },
+    {
+      "id": "tag-db58502b",
+      "slug": "line",
+      "name": "line",
+      "isCustom": true,
+      "createdBy": "prof-mateo"
+    },
+    {
+      "id": "tag-857a1c44",
+      "slug": "kinetic",
+      "name": "kinetic",
+      "isCustom": true,
+      "createdBy": "prof-elena"
+    },
+    {
+      "id": "tag-91500a24",
+      "slug": "motion",
+      "name": "motion",
+      "isCustom": true,
+      "createdBy": "prof-elena"
+    },
+    {
+      "id": "tag-2d6b129f",
+      "slug": "loop",
+      "name": "loop",
+      "isCustom": true,
+      "createdBy": "prof-elena"
+    },
+    {
+      "id": "tag-fashion",
+      "slug": "fashion",
+      "name": "fashion",
+      "isCustom": false
+    }
+  ],
+  "artworkTags": [
+    {
+      "artworkId": "art-1",
+      "tagId": "tag-impasto"
+    },
+    {
+      "artworkId": "art-1",
+      "tagId": "tag-linen"
+    },
+    {
+      "artworkId": "art-1",
+      "tagId": "tag-mineral"
+    },
+    {
+      "artworkId": "art-1",
+      "tagId": "tag-vermilion"
+    },
+    {
+      "artworkId": "art-2",
+      "tagId": "tag-architecture"
+    },
+    {
+      "artworkId": "art-2",
+      "tagId": "tag-travertine"
+    },
+    {
+      "artworkId": "art-2",
+      "tagId": "tag-f7e9c7eb"
+    },
+    {
+      "artworkId": "art-2",
+      "tagId": "tag-light"
+    },
+    {
+      "artworkId": "art-3",
+      "tagId": "tag-textile"
+    },
+    {
+      "artworkId": "art-3",
+      "tagId": "tag-f9c59471"
+    },
+    {
+      "artworkId": "art-3",
+      "tagId": "tag-8b4f90b4"
+    },
+    {
+      "artworkId": "art-3",
+      "tagId": "tag-f53e844a"
+    },
+    {
+      "artworkId": "art-4",
+      "tagId": "tag-ceramics"
+    },
+    {
+      "artworkId": "art-4",
+      "tagId": "tag-7b230b0c"
+    },
+    {
+      "artworkId": "art-4",
+      "tagId": "tag-0ffd9378"
+    },
+    {
+      "artworkId": "art-4",
+      "tagId": "tag-6f6075d0"
+    },
+    {
+      "artworkId": "art-5",
+      "tagId": "tag-579b0d98"
+    },
+    {
+      "artworkId": "art-5",
+      "tagId": "tag-spatial"
+    },
+    {
+      "artworkId": "art-5",
+      "tagId": "tag-d87d0dca"
+    },
+    {
+      "artworkId": "art-5",
+      "tagId": "tag-777827fa"
+    },
+    {
+      "artworkId": "art-6",
+      "tagId": "tag-portrait"
+    },
+    {
+      "artworkId": "art-6",
+      "tagId": "tag-6ac43208"
+    },
+    {
+      "artworkId": "art-6",
+      "tagId": "tag-07261309"
+    },
+    {
+      "artworkId": "art-6",
+      "tagId": "tag-7662fe05"
+    },
+    {
+      "artworkId": "art-7",
+      "tagId": "tag-typography"
+    },
+    {
+      "artworkId": "art-7",
+      "tagId": "tag-9c584bf8"
+    },
+    {
+      "artworkId": "art-7",
+      "tagId": "tag-b5b47f63"
+    },
+    {
+      "artworkId": "art-7",
+      "tagId": "tag-10a03e1a"
+    },
+    {
+      "artworkId": "art-8",
+      "tagId": "tag-sound-art"
+    },
+    {
+      "artworkId": "art-8",
+      "tagId": "tag-20e289c0"
+    },
+    {
+      "artworkId": "art-8",
+      "tagId": "tag-3dd865b8"
+    },
+    {
+      "artworkId": "art-8",
+      "tagId": "tag-c1920bc4"
+    },
+    {
+      "artworkId": "art-9",
+      "tagId": "tag-illustration"
+    },
+    {
+      "artworkId": "art-9",
+      "tagId": "tag-2d05c307"
+    },
+    {
+      "artworkId": "art-9",
+      "tagId": "tag-b548d1a4"
+    },
+    {
+      "artworkId": "art-9",
+      "tagId": "tag-db58502b"
+    },
+    {
+      "artworkId": "art-10",
+      "tagId": "tag-animation"
+    },
+    {
+      "artworkId": "art-10",
+      "tagId": "tag-857a1c44"
+    },
+    {
+      "artworkId": "art-10",
+      "tagId": "tag-91500a24"
+    },
+    {
+      "artworkId": "art-10",
+      "tagId": "tag-2d6b129f"
+    }
+  ],
+  "artworkMaterials": [
+    {
+      "artworkId": "art-1",
+      "materialId": "mat-linen"
+    },
+    {
+      "artworkId": "art-1",
+      "materialId": "mat-gesso"
+    },
+    {
+      "artworkId": "art-1",
+      "materialId": "mat-charcoal"
+    },
+    {
+      "artworkId": "art-3",
+      "materialId": "mat-silk"
+    },
+    {
+      "artworkId": "art-3",
+      "materialId": "mat-fabric"
+    },
+    {
+      "artworkId": "art-4",
+      "materialId": "mat-clay"
+    },
+    {
+      "artworkId": "art-4",
+      "materialId": "mat-stoneware"
+    },
+    {
+      "artworkId": "art-6",
+      "materialId": "mat-clay"
+    },
+    {
+      "artworkId": "art-9",
+      "materialId": "mat-sumi"
+    },
+    {
+      "artworkId": "art-9",
+      "materialId": "mat-rag"
+    }
+  ],
+  "artworkTools": [
+    {
+      "artworkId": "art-2",
+      "toolId": "tool-leica"
+    },
+    {
+      "artworkId": "art-3",
+      "toolId": "tool-loom"
+    },
+    {
+      "artworkId": "art-4",
+      "toolId": "tool-kiln"
+    },
+    {
+      "artworkId": "art-5",
+      "toolId": "tool-td"
+    },
+    {
+      "artworkId": "art-7",
+      "toolId": "tool-figma"
+    },
+    {
+      "artworkId": "art-7",
+      "toolId": "tool-glyphs"
+    },
+    {
+      "artworkId": "art-8",
+      "toolId": "tool-max"
+    },
+    {
+      "artworkId": "art-8",
+      "toolId": "tool-modular"
+    },
+    {
+      "artworkId": "art-10",
+      "toolId": "tool-ae"
+    },
+    {
+      "artworkId": "art-10",
+      "toolId": "tool-blender"
+    }
+  ],
+  "comments": [
+    {
+      "id": "com-1",
+      "artworkId": "art-1",
+      "authorId": "prof-elena",
+      "body": "The restraint of that single vermilion plane against the raw limestone impasto gives the whole canvas an architectural pull.",
+      "isCritique": true,
+      "createdAt": "2026-11-29T09:15:00Z"
+    },
+    {
+      "id": "com-2",
+      "artworkId": "art-1",
+      "authorId": "prof-kenji",
+      "body": "Remarkable surface texture—the raking gallery light really brings out the charcoal grain.",
+      "isCritique": false,
+      "createdAt": "2026-11-29T14:20:00Z"
+    },
+    {
+      "id": "com-3",
+      "artworkId": "art-2",
+      "authorId": "prof-soraia",
+      "body": "The olive tree shadow across the board-formed concrete balances the hard travertine cantilever beautifully.",
+      "isCritique": true,
+      "createdAt": "2026-11-26T10:05:00Z"
+    },
+    {
+      "id": "com-4",
+      "artworkId": "art-3",
+      "authorId": "prof-elena",
+      "body": "Using the vermilion blanket stitch as the structural spine rather than hiding seams is brilliant.",
+      "isCritique": true,
+      "createdAt": "2026-11-23T12:30:00Z"
+    },
+    {
+      "id": "com-5",
+      "artworkId": "art-5",
+      "authorId": "prof-mateo",
+      "body": "Would love to collaborate on a spatial brass resonance layer for the next iteration of this hall.",
+      "isCritique": false,
+      "createdAt": "2026-11-16T18:50:00Z"
+    },
+    {
+      "id": "com-6",
+      "artworkId": "art-8",
+      "authorId": "prof-kenji",
+      "body": "The acoustic decay feels like standing inside an underground stone reservoir.",
+      "isCritique": true,
+      "createdAt": "2026-11-06T20:10:00Z"
+    }
+  ],
+  "collections": [
+    {
+      "id": "col-1",
+      "curatorId": "prof-elena",
+      "title": "Raw Material & Tectonic Shadow",
+      "description": "Works that treat mineral stone, linen, wood-fired clay, and architectural daylight as primary sculptural vocabulary.",
+      "isPublic": true,
+      "artworkIds": [
+        "art-1",
+        "art-2",
+        "art-4",
+        "art-6"
+      ],
+      "createdAt": "2026-11-20T10:00:00Z"
+    },
+    {
+      "id": "col-2",
+      "curatorId": "prof-soraia",
+      "title": "Vermilion Restraint",
+      "description": "A study in disciplined crimson accents—stitching, laser planes, and kinetic arcs held in check by quiet neutrals.",
+      "isPublic": true,
+      "artworkIds": [
+        "art-1",
+        "art-3",
+        "art-5",
+        "art-7",
+        "art-10"
+      ],
+      "createdAt": "2026-11-14T11:30:00Z"
+    },
+    {
+      "id": "col-3",
+      "curatorId": "prof-mateo",
+      "title": "Acoustic & Kinetic Gestures",
+      "description": "Cross-disciplinary dialogues between sound notation, botanical ink, and continuous geometric motion.",
+      "isPublic": true,
+      "artworkIds": [
+        "art-8",
+        "art-9",
+        "art-10"
+      ],
+      "createdAt": "2026-11-03T16:45:00Z"
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "opp-1",
+      "posterId": "prof-elena",
+      "kind": "commission",
+      "title": "Atrium Suspended Textile & Light Commission",
+      "organization": "Atelier Nord / Kunsthalle Annex",
+      "description": "Commissioning an original large-scale sculptural textile or kinetic light work for a 12-meter limestone atrium opening Spring 2027. Includes fabrication stipend and residency housing.",
+      "requiredSkills": [
+        "Sculptural Textile",
+        "Spatial Installation",
+        "Material Engineering"
+      ],
+      "budgetLabel": "€24,000 – €32,000",
+      "locationLabel": "Berlin, Germany (Hybrid)",
+      "isRemote": false,
+      "deadline": "2027-01-30T23:59:00Z",
+      "applicantCount": 4,
+      "createdAt": "2026-11-20T09:00:00Z"
+    },
+    {
+      "id": "opp-2",
+      "posterId": "prof-elena",
+      "kind": "job",
+      "title": "Senior Spatial 3D & Exhibition Designer",
+      "organization": "Atelier Nord Studio",
+      "description": "Lead physical-digital spatial modeling, lighting simulations, and bespoke exhibition typography for international museum retrospectives.",
+      "requiredSkills": [
+        "Three.js / WebGL",
+        "Blender",
+        "Exhibition Design"
+      ],
+      "budgetLabel": "€68,000 / year",
+      "locationLabel": "Berlin or Remote (EU/UK)",
+      "isRemote": true,
+      "deadline": "2027-01-18T23:59:00Z",
+      "applicantCount": 7,
+      "createdAt": "2026-11-18T14:00:00Z"
+    },
+    {
+      "id": "opp-3",
+      "posterId": "prof-kenji",
+      "kind": "collaboration",
+      "title": "Sound & Architectural Monograph Co-Creation",
+      "organization": "Takahashi Spatial Archive",
+      "description": "Seeking an electroacoustic composer or kinetic typographer to co-author a traveling exhibition monograph pairing architectural photography with site-specific soundscapes.",
+      "requiredSkills": [
+        "Spatial Audio",
+        "Editorial Typography",
+        "Motion"
+      ],
+      "budgetLabel": "Revenue Share + €6,500 Grant",
+      "locationLabel": "Remote / Kyoto Residency Option",
+      "isRemote": true,
+      "deadline": "2027-02-12T23:59:00Z",
+      "applicantCount": 3,
+      "createdAt": "2026-11-12T11:30:00Z"
+    },
+    {
+      "id": "opp-4",
+      "posterId": "prof-soraia",
+      "kind": "competition",
+      "title": "ARTÉLIA Emerging Materiality Fellowship 2027",
+      "organization": "ARTÉLIA Curatorial Council",
+      "description": "Open call for emerging artists across ceramics, illustration, animation, photography, and digital materiality. Three fellows receive unrestricted studio grants and a featured monograph.",
+      "requiredSkills": [
+        "Any Creative Discipline",
+        "Process Documentation"
+      ],
+      "budgetLabel": "$12,000 Unrestricted Grant",
+      "locationLabel": "Global (Remote)",
+      "isRemote": true,
+      "deadline": "2027-02-28T23:59:00Z",
+      "applicantCount": 19,
+      "createdAt": "2026-11-01T08:00:00Z"
+    }
+  ],
+  "applications": [
+    {
+      "id": "app-1",
+      "opportunityId": "opp-2",
+      "applicantId": "prof-soraia",
+      "portfolioUrl": "https://soraiavane.studio",
+      "proposal": "Interested in collaborating on tactile exhibition surface direction for the Spring retrospective.",
+      "status": "shortlisted",
+      "createdAt": "2026-11-21T14:00:00Z"
+    }
+  ],
+  "conversations": [
+    {
+      "id": "conv-1",
+      "participantIds": [
+        "prof-soraia",
+        "prof-elena"
+      ],
+      "isRequest": false,
+      "acceptedByRecipient": true,
+      "lastMessageAt": "2026-12-04T16:20:00Z",
+      "messages": [
+        {
+          "id": "msg-1",
+          "conversationId": "conv-1",
+          "senderId": "prof-elena",
+          "body": "Soraia, your Earthen Cadence IV piece stopped our curatorial team in its tracks. We are preparing our Spring atrium exhibition in Berlin.",
+          "sharedArtworkId": "art-1",
+          "messageKind": "artwork_share",
+          "createdAt": "2026-12-04T15:50:00Z"
+        },
+        {
+          "id": "msg-2",
+          "conversationId": "conv-1",
+          "senderId": "prof-soraia",
+          "body": "Thank you Elena! I would love to discuss scale and mineral pigment durability for the Berlin limestone atrium.",
+          "messageKind": "text",
+          "createdAt": "2026-12-04T16:20:00Z"
+        }
+      ]
+    },
+    {
+      "id": "conv-2",
+      "participantIds": [
+        "prof-soraia",
+        "prof-amara"
+      ],
+      "isRequest": false,
+      "acceptedByRecipient": true,
+      "lastMessageAt": "2026-12-05T08:10:00Z",
+      "messages": [
+        {
+          "id": "msg-3",
+          "conversationId": "conv-2",
+          "senderId": "prof-amara",
+          "body": "Hello Soraia — I am experimenting with mineral earth dyes on raw silk and admired your Lisbon linen studies. Would you be open to a material studio exchange?",
+          "messageKind": "text",
+          "createdAt": "2026-12-05T08:10:00Z"
+        }
+      ]
+    }
+  ],
+  "commissionRequests": [
+    {
+      "id": "comm-1",
+      "conversationId": "conv-1",
+      "requesterId": "prof-elena",
+      "artistId": "prof-soraia",
+      "projectTitle": "Berlin Limestone Atrium Diptych",
+      "projectBrief": "Two 220 × 160 cm raw linen and mineral impasto panels suspended across the north gallery wall.",
+      "budgetRange": "€18,000 – €22,000",
+      "timeline": "14 Weeks (Install April 2027)",
+      "requirements": "UV-stable mineral pigments; crate delivery to Berlin Mitte.",
+      "status": "pending",
+      "createdAt": "2026-12-04T16:00:00Z"
+    }
+  ],
+  "likes": [
+    {
+      "artworkId": "art-1",
+      "profileId": "prof-kenji"
+    },
+    {
+      "artworkId": "art-2",
+      "profileId": "prof-soraia"
+    },
+    {
+      "artworkId": "art-5",
+      "profileId": "prof-soraia"
+    }
+  ],
+  "follows": [
+    {
+      "followerId": "prof-soraia",
+      "followingId": "prof-kenji"
+    },
+    {
+      "followerId": "prof-soraia",
+      "followingId": "prof-elena"
+    }
+  ],
+  "blocks": [],
+  "reports": [],
+  "categories": [
+    {
+      "id": "cat-visual",
+      "slug": "visual-art",
+      "name": "Visual Art",
+      "description": "Mixed media, printmaking, and tactile canvas studies.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-illustration",
+      "slug": "illustration",
+      "name": "Illustration",
+      "description": "Botanical ink plates, narrative monographs, and expressive line.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-animation",
+      "slug": "animation",
+      "name": "Animation",
+      "description": "Frame-by-frame motion studies and kinetic typography reels.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-photography",
+      "slug": "photography",
+      "name": "Photography",
+      "description": "Fine art, editorial portraiture, architectural, and analog darkroom prints.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-digital",
+      "slug": "digital-art",
+      "name": "Digital Art",
+      "description": "Generative systems, digital painting, and screen-based fine art.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-painting",
+      "slug": "painting",
+      "name": "Painting",
+      "description": "Oil, acrylic, mineral pigments, and experimental canvas practice.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-graphic",
+      "slug": "graphic-design",
+      "name": "Graphic Design",
+      "description": "Visual identity, poster craft, publication systems, and layout.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-fashion",
+      "slug": "fashion",
+      "name": "Fashion",
+      "description": "Avant-garde draping, woven fibers, garment design, and editorial styling.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-modelling",
+      "slug": "modelling",
+      "name": "Modelling",
+      "description": "Editorial, runway, movement, and visual campaign performance.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-beauty",
+      "slug": "beauty-makeup",
+      "name": "Beauty & Makeup",
+      "description": "Editorial makeup artistry, prosthetics, hair sculpting, and look direction.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-arch",
+      "slug": "architecture",
+      "name": "Architecture",
+      "description": "Spatial pavilions, stone geometry, and daylight studies.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-interior",
+      "slug": "interior-design",
+      "name": "Interior Design",
+      "description": "Spatial curation, bespoke furniture, lighting, and tactile environments.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-music",
+      "slug": "music",
+      "name": "Music & Sound",
+      "description": "Electroacoustic scores, spatial soundscapes, and ambient synthesis.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-dance",
+      "slug": "dance-performance",
+      "name": "Dance & Performance",
+      "description": "Choreography, live movement studies, stagecraft, and performance art.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-film",
+      "slug": "film",
+      "name": "Film & Video",
+      "description": "Cinema, experimental short film, cinematography, and color grading.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-3d",
+      "slug": "3d",
+      "name": "3D Art & Spatial",
+      "description": "Light installations, procedural materiality, and digital sculpture.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-crafts",
+      "slug": "crafts",
+      "name": "Crafts & Ceramics",
+      "description": "Hand-thrown stoneware, woodworking, weaving, metalcraft, and object making.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-design",
+      "slug": "design",
+      "name": "Design & Type",
+      "description": "Editorial typography, exhibition systems, and object design.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-sculpture",
+      "slug": "sculpture",
+      "name": "Sculpture",
+      "description": "Hand-thrown stoneware, cast bronze, limestone, and spatial vessels.",
+      "isCustom": false,
+      "createdBy": null
+    },
+    {
+      "id": "cat-other",
+      "slug": "other",
+      "name": "Other",
+      "description": "Cross-disciplinary, hybrid, and emerging creative practices.",
+      "isCustom": false,
+      "createdBy": null
+    }
+  ],
+  "artworkCategories": [
+    {
+      "artworkId": "art-1",
+      "categoryId": "cat-visual",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-2",
+      "categoryId": "cat-arch",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-3",
+      "categoryId": "cat-fashion",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-4",
+      "categoryId": "cat-sculpture",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-5",
+      "categoryId": "cat-3d",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-6",
+      "categoryId": "cat-photography",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-7",
+      "categoryId": "cat-design",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-8",
+      "categoryId": "cat-music",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-9",
+      "categoryId": "cat-illustration",
+      "sortOrder": 0
+    },
+    {
+      "artworkId": "art-10",
+      "categoryId": "cat-animation",
+      "sortOrder": 0
+    }
+  ],
+  "communityPosts": [
+    {
+      "id": "cp-1",
+      "authorId": "prof-amara",
+      "postType": "question",
+      "title": "Stabilizing shoulder folds in heavy unbleached linen without synthetic interfacing?",
+      "body": "I am draping an asymmetrical tailored coat in 420gsm Portuguese linen for an outdoor editorial shoot. Synthetic fusibles make the silhouette feel stiff. Has anyone tried horsehair canvas bias tape or double-layered silk organza stays along the collar stand?",
+      "imageUrl": "/src/assets/images/art_avant_textile_1796490138953.jpg",
+      "disciplineSlug": "fashion",
+      "topic": "Material Craft",
+      "isResolved": false,
+      "reactionCount": 14,
+      "commentCount": 2,
+      "createdAt": "2026-12-04T11:20:00Z"
+    },
+    {
+      "id": "cp-2",
+      "authorId": "prof-elena",
+      "postType": "discussion",
+      "title": "How do photographers, stylists, and makeup artists credit shared editorial lookbooks?",
+      "body": "Multi-disciplinary shoots rely on every collaborator — models, hair & makeup artists, lighting assistants, set builders, and retouchers. Let us compare fair attribution habits and usage rights for portfolio releases and print submissions.",
+      "disciplineSlug": "photography",
+      "topic": "Collaboration & Attribution",
+      "isResolved": false,
+      "reactionCount": 23,
+      "commentCount": 2,
+      "createdAt": "2026-12-03T15:40:00Z"
+    },
+    {
+      "id": "cp-3",
+      "authorId": "prof-kenji",
+      "postType": "experience",
+      "title": "Notes from photographing concrete acoustics at dawn: lens choice and natural contrast",
+      "body": "Over six mornings in Naoshima and Kyoto, shooting only during the 22 minutes before direct sun touched the travertine walls completely changed how shadows read. Moving from wide tilt-shift to a 50mm prime forced me to treat negative floor space as part of the architectural rhythm.",
+      "imageUrl": "/src/assets/images/art_kinetic_arch_1796490098407.jpg",
+      "disciplineSlug": "architecture",
+      "topic": "Process & Practice",
+      "isResolved": false,
+      "reactionCount": 31,
+      "commentCount": 1,
+      "createdAt": "2026-12-01T08:15:00Z"
+    },
+    {
+      "id": "cp-4",
+      "authorId": "prof-mateo",
+      "postType": "question",
+      "title": "Best workflow for syncing frame-by-frame ink animation with modular electroacoustic stems?",
+      "body": "When scoring experimental 12fps animation, do fellow sound designers prefer locking markers inside DaVinci Resolve first or exporting an EDL directly into Ableton Live / Max for organic tempo drift?",
+      "disciplineSlug": "music",
+      "topic": "Tools & Workflow",
+      "isResolved": true,
+      "reactionCount": 11,
+      "commentCount": 1,
+      "createdAt": "2026-11-28T18:05:00Z"
+    }
+  ],
+  "communityComments": [
+    {
+      "id": "cc-1",
+      "postId": "cp-1",
+      "authorId": "prof-soraia",
+      "parentCommentId": null,
+      "body": "Double-layered silk organza cut on the true bias holds a sculptural shoulder arc remarkably well, especially if you baste it with waxed linen thread before steaming.",
+      "createdAt": "2026-12-04T12:15:00Z"
+    },
+    {
+      "id": "cc-2",
+      "postId": "cp-1",
+      "authorId": "prof-amara",
+      "parentCommentId": "cc-1",
+      "body": "That sounds ideal — keeping natural drape while supporting the neckline weight. Testing an organza sample strip tonight!",
+      "createdAt": "2026-12-04T13:02:00Z"
+    },
+    {
+      "id": "cc-3",
+      "postId": "cp-2",
+      "authorId": "prof-kenji",
+      "parentCommentId": null,
+      "body": "We always draft a one-page credit sheet before call time listing handles, portfolio links, and embargo dates so makeup, styling, and talent can publish on the same day.",
+      "createdAt": "2026-12-03T17:10:00Z"
+    },
+    {
+      "id": "cc-4",
+      "postId": "cp-2",
+      "authorId": "prof-soraia",
+      "parentCommentId": "cc-3",
+      "body": "A shared call-sheet credit block saves so much back-and-forth afterward and makes tagging collaborators effortless.",
+      "createdAt": "2026-12-03T18:22:00Z"
+    },
+    {
+      "id": "cc-5",
+      "postId": "cp-3",
+      "authorId": "prof-elena",
+      "parentCommentId": null,
+      "body": "The restraint in negative floor space is what gives your pavilion series so much breathing room.",
+      "createdAt": "2026-12-01T10:30:00Z"
+    },
+    {
+      "id": "cc-6",
+      "postId": "cp-4",
+      "authorId": "prof-elena",
+      "parentCommentId": null,
+      "body": "Exporting ProRes proxy reels at 12fps into Ableton Session View gives immediate tactile feedback when bowing acoustic strings against ink transitions.",
+      "createdAt": "2026-11-29T09:05:00Z"
+    }
+  ],
+  "communityReactions": [
+    {
+      "postId": "cp-1",
+      "profileId": "prof-soraia"
+    },
+    {
+      "postId": "cp-2",
+      "profileId": "prof-soraia"
+    }
+  ],
+  "collaborationRequests": [
+    {
+      "id": "collab-1",
+      "authorId": "prof-amara",
+      "title": "Editorial Lookbook: Sculptural Linen, Movement & Portrait Series",
+      "description": "Putting together a 6-look independent lookbook exploring raw textile architecture in motion. Looking for a movement/runway model, an editorial makeup artist, and a daylight portrait photographer to co-create for print & exhibition.",
+      "requiredDisciplines": [
+        "Photography",
+        "Modelling",
+        "Beauty & Makeup"
+      ],
+      "requiredSkills": [
+        "Art Direction",
+        "Makeup Artistry",
+        "Modelling"
+      ],
+      "location": "London, UK",
+      "isRemote": false,
+      "deadline": "2027-02-15T23:59:00Z",
+      "status": "open",
+      "createdAt": "2026-12-05T09:30:00Z"
+    },
+    {
+      "id": "collab-2",
+      "authorId": "prof-mateo",
+      "title": "Spatial Sound & 2D Botanical Animation Short (4-Minute Piece)",
+      "description": "Composing an electroacoustic score built around bowed brass and room resonance. Seeking an ink animator or motion artist to collaborate on a visual companion piece for festival submission.",
+      "requiredDisciplines": [
+        "Animation",
+        "Illustration",
+        "Film & Video"
+      ],
+      "requiredSkills": [
+        "Motion Graphics",
+        "Storyboarding",
+        "Video Editing"
+      ],
+      "location": "Remote / Global",
+      "isRemote": true,
+      "deadline": "2027-03-01T23:59:00Z",
+      "status": "open",
+      "createdAt": "2026-12-02T14:10:00Z"
+    },
+    {
+      "id": "collab-3",
+      "authorId": "prof-elena",
+      "title": "Tactile Interior & Ceramic Lighting Capsule Study",
+      "description": "Developing three warm plaster-and-stoneware wall sconces for a small Berlin listening room. Inviting a ceramicist or craftsperson interested in prototyping diffused light shades.",
+      "requiredDisciplines": [
+        "Interior Design",
+        "Crafts & Ceramics"
+      ],
+      "requiredSkills": [
+        "Set Design",
+        "Reduction Stoneware"
+      ],
+      "location": "Berlin, Germany (or Remote Prototyping)",
+      "isRemote": true,
+      "deadline": "2027-02-20T23:59:00Z",
+      "status": "open",
+      "createdAt": "2026-11-29T16:45:00Z"
+    }
+  ],
+  "userFeedPreferences": {
+    "prof-soraia": {
+      "discoverLayout": "grid",
+      "communityLayout": "list",
+      "updatedAt": "2026-12-06T17:03:54.373Z"
+    }
+  }
+}

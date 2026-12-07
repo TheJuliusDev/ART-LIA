@@ -1,0 +1,16 @@
+.DS_Store
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+env.json
+.env
+*.iml
+android/.gradle/
+android/local.properties
+ios/Pods/
+# Widget Preview related
+.widget_preview/
