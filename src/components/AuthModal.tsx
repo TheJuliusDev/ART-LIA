@@ -1,34 +1,21 @@
 import { X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import { atelierApi } from '../lib/api';
-import type { Profile, SessionUser } from '../types/artelia';
-
-const DEMO_PROFILE_IDS = new Set([
-  'prof-soraia',
-  'prof-kenji',
-  'prof-amara',
-  'prof-elena',
-  'prof-mateo',
-]);
+import type { SessionUser } from '../types/artelia';
 
 interface AuthModalProps {
   isOpen: boolean;
-  profiles: Profile[];
-  currentUser: Profile | null;
   onClose: () => void;
   onAuthenticated: (session: SessionUser, isNewRegistration?: boolean) => void;
-  onSignOut: () => void;
 }
 
 export function AuthModal({
   isOpen,
-  profiles,
-  currentUser,
   onClose,
   onAuthenticated,
-  onSignOut,
 }: AuthModalProps) {
-  const [mode, setMode] = useState<'atelier' | 'login' | 'register'>('atelier');
+  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
@@ -36,11 +23,7 @@ export function AuthModal({
   const [location, setLocation] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-
-  const demoProfiles = useMemo(
-    () => profiles.filter((p) => DEMO_PROFILE_IDS.has(p.id)),
-    [profiles],
-  );
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -57,27 +40,44 @@ export function AuthModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const handleModeChange = (nextMode: 'atelier' | 'login' | 'register') => {
+  const handleModeChange = (nextMode: 'login' | 'register') => {
     setMode(nextMode);
     setError('');
     setPassword('');
   };
 
-  if (!isOpen) return null;
-
-  const handleSwitchDemo = async (profileId: string) => {
+  const handleGoogleSignIn = async () => {
     setError('');
-    setBusy(true);
+    if (!supabase) {
+      setError(
+        'Google sign-in is unavailable because Supabase is not configured.',
+      );
+      return;
+    }
+    setGoogleBusy(true);
     try {
-      const session = await atelierApi.switchDemo(profileId);
-      onAuthenticated(session);
-      onClose();
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (oauthError) {
+        setError(
+          oauthError.message || 'Could not start Google sign-in. Please try again.',
+        );
+        setGoogleBusy(false);
+        return;
+      }
+      // On success the browser is redirected away; the App bootstrap
+      // completes the flow on /auth/callback via /api/auth/oauth/session.
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to switch profile.');
-    } finally {
-      setBusy(false);
+      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      setGoogleBusy(false);
     }
   };
+
+  if (!isOpen) return null;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,22 +145,11 @@ export function AuthModal({
         </div>
 
         {/* Mode Tabs */}
-        <div className="mt-5 flex gap-1 rounded-xl border border-[#E8DDD3] bg-white p-1 dark:border-[#39312C] dark:bg-[#24201D]">
-          <button
-            type="button"
-            onClick={() => handleModeChange('atelier')}
-            className={`flex-1 rounded-lg py-2 text-xs font-medium ${
-              mode === 'atelier'
-                ? 'bg-[#211816] text-[#F7EFE6] dark:bg-[#F7EFE6] dark:text-[#171412]'
-                : 'text-[#756A64] dark:text-[#B9ACA3]'
-            }`}
-          >
-            Demo accounts
-          </button>
+        <div className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-[#E8DDD3] bg-white p-1 dark:border-[#39312C] dark:bg-[#24201D]">
           <button
             type="button"
             onClick={() => handleModeChange('login')}
-            className={`flex-1 rounded-lg py-2 text-xs font-medium ${
+            className={`rounded-lg py-2 text-xs font-medium ${
               mode === 'login'
                 ? 'bg-[#211816] text-[#F7EFE6] dark:bg-[#F7EFE6] dark:text-[#171412]'
                 : 'text-[#756A64] dark:text-[#B9ACA3]'
@@ -171,7 +160,7 @@ export function AuthModal({
           <button
             type="button"
             onClick={() => handleModeChange('register')}
-            className={`flex-1 rounded-lg py-2 text-xs font-medium ${
+            className={`rounded-lg py-2 text-xs font-medium ${
               mode === 'register'
                 ? 'bg-[#211816] text-[#F7EFE6] dark:bg-[#F7EFE6] dark:text-[#171412]'
                 : 'text-[#756A64] dark:text-[#B9ACA3]'
@@ -181,47 +170,30 @@ export function AuthModal({
           </button>
         </div>
 
-        {mode === 'atelier' && (
-          <div className="mt-5 space-y-2.5">
-            {demoProfiles.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                disabled={busy}
-                onClick={() => handleSwitchDemo(p.id)}
-                className={`flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition-colors ${
-                  currentUser?.id === p.id
-                    ? 'border-[#F04432] bg-white dark:border-[#FF624C] dark:bg-[#24201D]'
-                    : 'border-[#E8DDD3] bg-white hover:border-[#211816]/40 dark:border-[#39312C] dark:bg-[#24201D]'
-                }`}
-              >
-                <div>
-                  <div className="text-sm font-semibold">{p.displayName}</div>
-                  <div className="text-xs text-[#756A64] dark:text-[#B9ACA3]">
-                    @{p.username}
-                    {p.location ? ` · ${p.location}` : ''}
-                  </div>
-                </div>
-                <span className="text-xs font-medium text-[#F04432] dark:text-[#FF624C]">
-                  {currentUser?.id === p.id ? 'Active' : 'Use account'}
-                </span>
-              </button>
-            ))}
+        {/* Google Sign-In */}
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={busy || googleBusy}
+          aria-label="Continue with Google"
+          className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl border border-[#E8DDD3] bg-white px-4 py-3 text-xs font-semibold text-[#211816] shadow-sm hover:bg-[#F7EFE6] dark:border-[#39312C] dark:bg-[#24201D] dark:text-[#F7EFE6] dark:hover:bg-[#342E28] transition-colors"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5 mr-1"
+            aria-hidden="true"
+          >
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.30-4.53 6.16-4.53z" />
+          </svg>
+          {googleBusy ? 'Signing in with Google...' : 'Continue with Google'}
+        </button>
 
-            {currentUser && (
-              <button
-                type="button"
-                onClick={() => {
-                  onSignOut();
-                  onClose();
-                }}
-                className="mt-2 w-full rounded-xl border border-[#E8DDD3] py-2.5 text-xs font-medium text-[#756A64] hover:text-[#F04432] dark:border-[#39312C] dark:text-[#B9ACA3]"
-              >
-                Sign out of {currentUser.displayName}
-              </button>
-            )}
-          </div>
-        )}
+        <p className="mt-2 text-[11px] text-center text-[#756A64] dark:text-[#B9ACA3]">
+          Or continue with email below.
+        </p>
 
         {mode === 'login' && (
           <form onSubmit={handleLogin} className="mt-5 space-y-4">

@@ -194,6 +194,15 @@ export function HomeView({
             <div className="mt-10">
               <ArtworkGridSkeleton count={6} surfaceTone="paper" />
             </div>
+          ) : curatedGallery.length === 0 ? (
+            <div className="mt-10 rounded-xl border border-dashed border-[#E8DDD3] bg-white p-10 text-center dark:border-[#39312C] dark:bg-[#24201D]">
+              <p className="font-editorial text-2xl text-[#211816] dark:text-[#F7EFE6]">
+                No works published yet
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#756A64] dark:text-[#B9ACA3]">
+                Be the first to share a piece with the atelier. Create an account and publish your work.
+              </p>
+            </div>
           ) : (
             <div className="mt-10 columns-1 gap-7 space-y-7 sm:columns-2 lg:columns-3">
               {curatedGallery.map((artwork) => {
@@ -285,6 +294,15 @@ export function HomeView({
         {isLoading ? (
           <div className="mt-10">
             <ArtistGridSkeleton count={3} compact />
+          </div>
+        ) : featuredArtists.length === 0 ? (
+          <div className="mt-10 rounded-xl border border-dashed border-[#E8DDD3] bg-white p-10 text-center dark:border-[#39312C] dark:bg-[#24201D]">
+            <p className="font-editorial text-2xl text-[#211816] dark:text-[#F7EFE6]">
+              No creators yet
+            </p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-[#756A64] dark:text-[#B9ACA3]">
+              Creator profiles appear here as the community grows. Join and set up your profile to be discovered.
+            </p>
           </div>
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -420,6 +438,11 @@ export function HomeView({
             </div>
 
             <div className="mt-6 divide-y divide-[#E8DDD3] rounded-xl border border-[#E8DDD3] bg-white dark:divide-[#39312C] dark:border-[#39312C] dark:bg-[#24201D]">
+              {featuredOpportunities.length === 0 && (
+                <p className="p-5 text-sm text-[#756A64] dark:text-[#B9ACA3]">
+                  No open calls right now. Check back soon or post the first brief.
+                </p>
+              )}
               {featuredOpportunities.map((opp) => (
                 <button
                   key={opp.id}
@@ -470,6 +493,12 @@ export function HomeView({
                 Peer discussions, questions, and live collaboration requests across disciplines.
               </p>
               <div className="mt-5 space-y-3">
+                {communityPosts.length === 0 &&
+                  !collaborationRequests.some((c) => c.status === 'open') && (
+                    <p className="text-sm text-[#756A64] dark:text-[#B9ACA3]">
+                      No discussions yet. Start a thread or share a collaboration brief.
+                    </p>
+                  )}
                 {communityPosts.slice(0, 2).map((post) => (
                   <button
                     key={post.id}

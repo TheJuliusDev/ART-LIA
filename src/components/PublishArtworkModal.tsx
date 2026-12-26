@@ -181,6 +181,7 @@ export function PublishArtworkModal({
 
   // Auto-detected media metadata
   const [mediaUrl, setMediaUrl] = useState('');
+  const [mediaPublicId, setMediaPublicId] = useState('');
   const [mimeType, setMimeType] = useState('image/jpeg');
   const [mediumType, setMediumType] = useState<MediumType>('image');
   const [aspectRatio, setAspectRatio] =
@@ -236,6 +237,7 @@ export function PublishArtworkModal({
       setOwnershipDeclared(editingArtwork.ownershipDeclared !== false);
 
       setMediaUrl(primaryMedia?.mediaUrl || '');
+      setMediaPublicId(primaryMedia?.publicId || '');
       setMimeType(primaryMedia?.mimeType || 'image/jpeg');
       setMediumType(editingArtwork.mediumType || 'image');
       setAspectRatio(primaryMedia?.aspectRatio || '4:3');
@@ -259,6 +261,7 @@ export function PublishArtworkModal({
       setOwnershipDeclared(false);
 
       setMediaUrl('');
+      setMediaPublicId('');
       setMimeType('image/jpeg');
       setMediumType('image');
       setAspectRatio('4:3');
@@ -311,7 +314,10 @@ export function PublishArtworkModal({
       ]);
 
       const res = await atelierApi.uploadMedia(file.type, dataBase64);
+      const previousPublicId = mediaPublicId;
+      const previousMimeType = mimeType;
       setMediaUrl(res.url);
+      setMediaPublicId(res.publicId || '');
       setMimeType(res.mimeType);
       setFileName(file.name);
       setFileSizeBytes(file.size);
@@ -320,6 +326,11 @@ export function PublishArtworkModal({
       setDurationSeconds(detected.durationSeconds);
       setAspectRatio(detected.aspectRatio);
       setMediumType(detected.mediumType);
+      if (previousPublicId && previousPublicId !== res.publicId) {
+        void atelierApi
+          .deleteMedia(previousPublicId, previousMimeType)
+          .catch(() => {});
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed.');
     } finally {
@@ -328,7 +339,12 @@ export function PublishArtworkModal({
   };
 
   const handleClearUpload = () => {
+    const originalPublicId = editingArtwork?.media[0]?.publicId || '';
+    if (mediaPublicId && mediaPublicId !== originalPublicId) {
+      void atelierApi.deleteMedia(mediaPublicId, mimeType).catch(() => {});
+    }
     setMediaUrl('');
+    setMediaPublicId('');
     setFileName('');
     setFileSizeBytes(undefined);
     setWidth(undefined);
@@ -370,6 +386,7 @@ export function PublishArtworkModal({
       tags,
       toolsUsed,
       mediaUrl,
+      mediaPublicId,
       mimeType,
       aspectRatio,
       fileName: fileName || undefined,

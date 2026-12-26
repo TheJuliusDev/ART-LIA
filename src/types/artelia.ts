@@ -104,6 +104,8 @@ export interface Profile {
   achievements: Achievement[];
   profileCompleted?: boolean;
   feedPreferences?: UserFeedPreferences;
+  avatarPublicId?: string;
+  coverPublicId?: string;
   createdAt: string;
 }
 
@@ -119,6 +121,8 @@ export interface ArtworkMedia {
   width?: number;
   height?: number;
   durationSeconds?: number;
+  // Cloudinary public_id. Required for optimized delivery and cleanup.
+  publicId?: string;
   generativeVariant?:
     | 'kinetic-grid'
     | 'sound-wave'

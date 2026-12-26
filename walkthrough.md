@@ -4,16 +4,16 @@ This document summarizes the security audit and hardening applied across ARTÉLI
 
 ## Implemented Safeguards
 
-1. **Demo Account Switcher Isolation (`server/store.ts`, `server.ts`, `src/components/AuthModal.tsx`)**
+1. **Demo Account Switcher Isolation (`server/store.ts`, `server/app.ts`, `src/components/AuthModal.tsx`)**
    - Restricted `/api/auth/switch-demo` (`switchDemoProfile`) to a fixed allowlist of seeded demonstration profile IDs (`prof-soraia`, `prof-kenji`, `prof-amara`, `prof-elena`, `prof-mateo`), preventing demo switching from being used to impersonate newly registered user accounts.
    - Disabled `/api/auth/switch-demo` when `NODE_ENV === 'production'` unless explicitly enabled via `ALLOW_DEMO_SWITCH=true`.
    - Filtered the client quick-switch profile list in `AuthModal` using the same fixed allowlist.
 
-2. **Upload Content Validation & Safe Serving (`server.ts`)**
+2. **Upload Content Validation & Safe Serving (`server/app.ts`)**
    - Added binary magic-byte signature validation (`matchesMimeSignature`) on `POST /api/upload` for supported image, video, audio, and `.glb` asset formats so extension/content-type spoofing is rejected with HTTP `400`.
    - Added `X-Content-Type-Options: nosniff` and explicit `Cache-Control` headers on `/uploads/:filename`, along with baseline response security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`).
 
-3. **Authentication & WebSocket Session Verification (`server.ts`)**
+3. **Authentication & WebSocket Session Verification (`server/app.ts`)**
    - Updated `requireAuth` and WebSocket connection authentication (`/ws`) to verify both the signed HMAC token and that the referenced user profile still exists in the active store before allowing access or broadcasting updates.
 
 4. **Store Input Validation & Relationship Integrity (`server/store.ts`)**

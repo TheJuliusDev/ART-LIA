@@ -107,6 +107,12 @@ export function ProfileSetupModal({
   const [username, setUsername] = useState(profile.username);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl);
   const [coverUrl, setCoverUrl] = useState(profile.coverUrl);
+  const [avatarPublicId, setAvatarPublicId] = useState(
+    profile.avatarPublicId || '',
+  );
+  const [coverPublicId, setCoverPublicId] = useState(
+    profile.coverPublicId || '',
+  );
   const [location, setLocation] = useState(profile.location);
   const [bio, setBio] = useState(profile.bio);
   const [availabilityStatus, setAvailabilityStatus] = useState<AvailabilityStatus>(
@@ -156,6 +162,8 @@ export function ProfileSetupModal({
     setUsername(profile.username);
     setAvatarUrl(profile.avatarUrl);
     setCoverUrl(profile.coverUrl);
+    setAvatarPublicId(profile.avatarPublicId || '');
+    setCoverPublicId(profile.coverPublicId || '');
     setLocation(profile.location);
     setBio(profile.bio);
     setAvailabilityStatus(profile.availabilityStatus);
@@ -222,9 +230,25 @@ export function ProfileSetupModal({
     try {
       const base64 = await readFileAsDataUrl(file);
       const uploaded = await atelierApi.uploadMedia(file.type, base64);
-      if (target === 'avatar') setAvatarUrl(uploaded.url);
-      else if (target === 'cover') setCoverUrl(uploaded.url);
-      else setAchCertificateUrl(uploaded.url);
+      if (target === 'avatar') {
+        if (avatarPublicId && avatarPublicId !== uploaded.publicId) {
+          void atelierApi
+            .deleteMedia(avatarPublicId, 'image/jpeg')
+            .catch(() => {});
+        }
+        setAvatarUrl(uploaded.url);
+        setAvatarPublicId(uploaded.publicId || '');
+      } else if (target === 'cover') {
+        if (coverPublicId && coverPublicId !== uploaded.publicId) {
+          void atelierApi
+            .deleteMedia(coverPublicId, 'image/jpeg')
+            .catch(() => {});
+        }
+        setCoverUrl(uploaded.url);
+        setCoverPublicId(uploaded.publicId || '');
+      } else {
+        setAchCertificateUrl(uploaded.url);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Upload failed.';
       if (target === 'cert') setAchError(msg);
@@ -385,6 +409,8 @@ export function ProfileSetupModal({
         username: cleanUsername,
         avatarUrl: sanitizeClientUrl(avatarUrl),
         coverUrl: sanitizeClientUrl(coverUrl),
+        avatarPublicId,
+        coverPublicId,
         location: location.trim(),
         bio: bio.trim(),
         availabilityStatus,
@@ -505,7 +531,18 @@ export function ProfileSetupModal({
                       {safeAvatar && (
                         <button
                           type="button"
-                          onClick={() => setAvatarUrl('')}
+                          onClick={() => {
+                            if (
+                              avatarPublicId &&
+                              avatarPublicId !== (profile.avatarPublicId || '')
+                            ) {
+                              void atelierApi
+                                .deleteMedia(avatarPublicId, 'image/jpeg')
+                                .catch(() => {});
+                            }
+                            setAvatarUrl('');
+                            setAvatarPublicId('');
+                          }}
                           className="self-start text-[11px] text-[#756A64] hover:text-[#F04432] dark:text-[#B9ACA3]"
                         >
                           Remove photo
@@ -545,7 +582,18 @@ export function ProfileSetupModal({
                       {safeCover && (
                         <button
                           type="button"
-                          onClick={() => setCoverUrl('')}
+                          onClick={() => {
+                            if (
+                              coverPublicId &&
+                              coverPublicId !== (profile.coverPublicId || '')
+                            ) {
+                              void atelierApi
+                                .deleteMedia(coverPublicId, 'image/jpeg')
+                                .catch(() => {});
+                            }
+                            setCoverUrl('');
+                            setCoverPublicId('');
+                          }}
                           className="self-start text-[11px] text-[#756A64] hover:text-[#F04432] dark:text-[#B9ACA3]"
                         >
                           Remove cover

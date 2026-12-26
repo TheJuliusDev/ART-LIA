@@ -18,7 +18,18 @@ import { type AppView, Navbar } from './components/Navbar';
 import { OpportunitiesView } from './components/OpportunitiesView';
 import { ProfileSetupModal } from './components/ProfileSetupModal';
 import { PublishArtworkModal } from './components/PublishArtworkModal';
-import { atelierApi, setAuthToken } from './lib/api';
+import {
+  atelierApi,
+  IS_WEBSOCKET_AVAILABLE,
+  resolveUploadUrls,
+  resolveWsUrl,
+  setAuthToken,
+} from './lib/api';
+import { supabase } from './lib/supabase';
+import {
+  isOAuthCallbackRoute,
+  completeOAuthCallback,
+} from './lib/googleAuth';
 
 const LivingCanvas3D = lazy(() => import('./components/LivingCanvas3D'));
 import type {
@@ -140,6 +151,42 @@ export default function App() {
   useEffect(() => {
     let active = true;
     const bootstrap = async () => {
+      // A Google sign-in redirect lands back here at /auth/callback after the
+      // user completes (or cancels) the Supabase OAuth flow. Hydrate the
+      // verified Supabase session into the app's own session here.
+      if (isOAuthCallbackRoute()) {
+        const outcome = await completeOAuthCallback(
+          supabase,
+          atelierApi.establishOAuthSession,
+        );
+        if (outcome.status === 'authenticated') {
+          await handleAuthenticated(
+            {
+              profile: outcome.profile,
+              token: outcome.token,
+            },
+            outcome.isNewRegistration,
+          );
+          // handleAuthenticated already refreshed the snapshot and notified.
+          active = false;
+        } else {
+          // Cancelled / not configured / timed out / error: surface feedback
+          // and redirect off the callback path so a refresh does not retry it.
+          const msg = outcome.message || 'Google sign-in failed.';
+          if (outcome.status === 'cancelled') {
+            notify(msg);
+          } else if (outcome.status === 'not-configured') {
+            notify(msg);
+          } else if (outcome.status === 'error') {
+            notify(msg);
+          } else {
+            notify(msg);
+          }
+          active = false;
+        }
+        return;
+      }
+
       try {
         const { session: restored } = await atelierApi.getSessionMe();
         if (active && restored) {
@@ -157,7 +204,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [refreshSnapshot]);
+  }, [refreshSnapshot, notify]);
 
   // Sync per-account feed layout preferences when signed in
   useEffect(() => {
@@ -170,7 +217,8 @@ export default function App() {
     snapshot?.feedPreferences?.communityLayout,
   ]);
 
-  // Real-time WebSocket connection for authenticated users
+  // Real-time updates: WebSocket in the standalone Node server, polling on
+  // Vercel (serverless functions cannot accept WebSocket upgrades).
   useEffect(() => {
     if (!session?.token) {
       wsRef.current?.close();
@@ -178,24 +226,40 @@ export default function App() {
       return;
     }
 
+    if (!IS_WEBSOCKET_AVAILABLE) {
+      let cancelled = false;
+      let pollTimer = 0;
+      const tick = async () => {
+        if (cancelled) return;
+        await refreshSnapshot(true);
+        if (!cancelled) {
+          pollTimer = window.setTimeout(tick, 6000);
+        }
+      };
+      void tick();
+      return () => {
+        cancelled = true;
+        window.clearTimeout(pollTimer);
+      };
+    }
+
     let closedByUser = false;
     let reconnectTimer = 0;
 
     const connect = () => {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = new WebSocket(
-        `${protocol}//${window.location.host}/ws?token=${encodeURIComponent(
-          session.token,
-        )}`,
+        resolveWsUrl(`/ws?token=${encodeURIComponent(session.token)}`),
       );
       wsRef.current = ws;
 
       ws.onmessage = (event) => {
         try {
-          const parsed = JSON.parse(String(event.data)) as {
-            type: string;
-            payload: unknown;
-          };
+          const parsed = resolveUploadUrls(
+            JSON.parse(String(event.data)) as {
+              type: string;
+              payload: unknown;
+            },
+          );
 
           if (parsed.type === 'message:created') {
             const { conversationId, message } = parsed.payload as {
@@ -283,7 +347,7 @@ export default function App() {
       window.clearTimeout(reconnectTimer);
       wsRef.current?.close();
     };
-  }, [session?.token]);
+  }, [session?.token, refreshSnapshot]);
 
   const handleAuthenticated = async (
     nextSession: SessionUser,
@@ -306,6 +370,11 @@ export default function App() {
       await atelierApi.logout();
     } catch {
       // Clear local session regardless
+    }
+    // Also revoke the browser-side Supabase session created by Google
+    // sign-in so a signed-out user is not silently signed back in.
+    if (supabase) {
+      supabase.auth.signOut().catch(() => {});
     }
     setAuthToken(null);
     setSession(null);
@@ -1197,11 +1266,8 @@ export default function App() {
       {snapshot && (
         <AuthModal
           isOpen={showAuthModal}
-          profiles={snapshot.profiles}
-          currentUser={currentUser}
           onClose={() => setShowAuthModal(false)}
           onAuthenticated={handleAuthenticated}
-          onSignOut={handleSignOut}
         />
       )}
 

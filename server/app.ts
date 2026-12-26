@@ -1,23 +1,61 @@
-import 'dotenv/config';
 import crypto from 'crypto';
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express, {
+  type Express,
+  type NextFunction,
+  type Request,
+  type Response,
+} from 'express';
 import fs from 'fs';
-import http from 'http';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
-import { WebSocket, WebSocketServer } from 'ws';
+import {
+  getSupabasePublicUrl,
+  isSupabaseServerConfigured,
+  supabaseAdmin,
+  supabaseAuth,
+  USE_SUPABASE_AUTH,
+  USE_SUPABASE_BACKEND,
+} from './supabase.ts';
+import {
+  createCloudinaryUploadSignature,
+  destroyCloudinaryAsset,
+  destroyCloudinaryAssets,
+  isCloudinaryConfigured,
+  isOwnedCloudinaryPublicId,
+  uploadBufferToCloudinary,
+} from './cloudinary.ts';
 import {
   signSessionToken,
   store,
   UPLOADS_DIR,
   verifySessionToken,
-} from './server/store.ts';
+} from './store.ts';
 
 interface AuthedRequest extends Request {
   userId?: string | null;
 }
 
+export type BroadcastFn = (
+  participantIds: string[],
+  event: { type: string; payload: unknown },
+) => void;
+
+export interface CreateAppOptions {
+  broadcast?: BroadcastFn;
+  // Attach the Vite middleware (dev) or the built static frontend (prod).
+  // Vercel serves the frontend itself, so the serverless entry omits this.
+  attachFrontend?: (app: Express) => void | Promise<void>;
+}
+
 const SESSION_COOKIE_NAME = 'artelia_session';
+
+// Comma-separated list of origins allowed to call the API cross-origin
+// (e.g. "https://art-lia.vercel.app"). Same-origin requests are always allowed.
+const CORS_ORIGINS = new Set(
+  String(process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+);
 
 const ALLOWED_UPLOAD_MIME: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -57,7 +95,7 @@ function setSessionCookie(req: Request, res: Response, token: string) {
     `Max-Age=${60 * 60 * 24 * 7}`,
   ];
   if (isHttps) {
-    attrs.push('Secure', 'SameSite=None', 'Partitioned');
+    attrs.push('Secure', 'SameSite=None');
   } else {
     attrs.push('SameSite=Lax');
   }
@@ -74,7 +112,7 @@ function clearSessionCookie(req: Request, res: Response) {
     'Max-Age=0',
   ];
   if (isHttps) {
-    attrs.push('Secure', 'SameSite=None', 'Partitioned');
+    attrs.push('Secure', 'SameSite=None');
   } else {
     attrs.push('SameSite=Lax');
   }
@@ -106,7 +144,9 @@ function isSafeMutationOrigin(req: Request): boolean {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   if (origin && host) {
     try {
-      return new URL(origin).host === String(host);
+      const parsed = new URL(origin);
+      if (CORS_ORIGINS.has(parsed.origin)) return true;
+      return parsed.host === String(host);
     } catch {
       return false;
     }
@@ -185,58 +225,12 @@ function matchesMimeSignature(mimeType: string, buf: Buffer): boolean {
   }
 }
 
-async function startServer() {
+export async function createApp(options: CreateAppOptions = {}) {
   const app = express();
   app.set('trust proxy', 1);
-  const server = http.createServer(app);
-  const wss = new WebSocketServer({ noServer: true });
 
-  const socketsByUser = new Map<string, Set<WebSocket>>();
-
-  function broadcastToParticipants(
-    participantIds: string[],
-    event: { type: string; payload: unknown },
-  ) {
-    const serialized = JSON.stringify(event);
-    for (const pid of participantIds) {
-      const set = socketsByUser.get(pid);
-      if (!set) continue;
-      for (const ws of set) {
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(serialized);
-        }
-      }
-    }
-  }
-
-  server.on('upgrade', (request, socket, head) => {
-    const reqUrl = new URL(request.url || '/', 'http://localhost');
-    if (reqUrl.pathname !== '/ws') return;
-
-    wss.handleUpgrade(request, socket, head, (ws) => {
-      const token = reqUrl.searchParams.get('token') || undefined;
-      const userId = verifySessionToken(token);
-      if (!userId || !store.getProfileById(userId)) {
-        ws.close(4001, 'Unauthorized');
-        return;
-      }
-
-      if (!socketsByUser.has(userId)) {
-        socketsByUser.set(userId, new Set());
-      }
-      socketsByUser.get(userId)!.add(ws);
-
-      ws.send(JSON.stringify({ type: 'presence:connected', payload: { userId } }));
-
-      ws.on('close', () => {
-        const set = socketsByUser.get(userId);
-        if (set) {
-          set.delete(ws);
-          if (set.size === 0) socketsByUser.delete(userId);
-        }
-      });
-    });
-  });
+  const broadcastToParticipants: BroadcastFn =
+    options.broadcast ?? (() => {});
 
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -245,15 +239,117 @@ async function startServer() {
     next();
   });
 
-  app.use(express.json({ limit: '15mb' }));
-
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'artelia-atelier' });
+  // CORS for a separately-hosted frontend (e.g. Vercel) calling this API.
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin) {
+      res.setHeader('Vary', 'Origin');
+      if (CORS_ORIGINS.has(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
+        res.setHeader(
+          'Access-Control-Allow-Headers',
+          'Content-Type, Authorization, X-Requested-With',
+        );
+        res.setHeader('Access-Control-Max-Age', '86400');
+      }
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
   });
 
-  // Safe path-confined upload serving
-  app.get('/uploads/:filename', (req, res) => {
+  // Body parsing. Vercel Node Functions may pre-parse JSON request bodies;
+  // skip re-parsing when req.body is already a plain object. Local/dev uses
+  // the normal Express JSON parser.
+  app.use((req, res, next) => {
+    const contentType = String(req.headers['content-type'] || '');
+    if (
+      contentType.includes('application/json') &&
+      req.body &&
+      typeof req.body === 'object' &&
+      !Buffer.isBuffer(req.body)
+    ) {
+      next();
+      return;
+    }
+    express.json({ limit: '15mb' })(req, res, next);
+  });
+
+  // Serverless persistence: hydrate the in-memory store from Supabase before
+  // handling a request, then flush mutations back before the response ends.
+  // Local development keeps using the JSON file store (USE_SUPABASE_BACKEND is
+  // false) so it stays offline and fast.
+  app.use((req, res, next) => {
+    if (!USE_SUPABASE_BACKEND) {
+      // On Vercel, file/memory persistence is ephemeral and would lose data.
+      // Fail loudly so a misconfigured deployment is obvious.
+      if (process.env.VERCEL && req.path !== '/api/health') {
+        res.status(503).json({
+          error:
+            'Server storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel.',
+        });
+        return;
+      }
+      next();
+      return;
+    }
+    if (req.path === '/api/health') {
+      next();
+      return;
+    }
+    void (async () => {
+      try {
+        await store.syncFromRemote();
+      } catch (err) {
+        console.error('[artelia] Supabase state load failed:', err);
+        res.status(503).json({ error: 'Persistent storage is unavailable.' });
+        return;
+      }
+      const originalEnd = res.end.bind(res);
+      let ended = false;
+      res.end = ((...args: Parameters<Response['end']>) => {
+        if (ended) return res;
+        ended = true;
+        store
+          .flushToRemote()
+          .catch((err) =>
+            console.error('[artelia] Supabase state save failed:', err),
+          )
+          .finally(() => originalEnd(...args));
+        return res;
+      }) as Response['end'];
+      next();
+    })();
+  });
+
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'artelia-atelier',
+      storage: USE_SUPABASE_BACKEND ? 'supabase' : 'file',
+      supabase: isSupabaseServerConfigured,
+      auth: USE_SUPABASE_AUTH ? 'supabase' : 'local',
+      cloudinary: isCloudinaryConfigured,
+    });
+  });
+
+  // Safe path-confined upload serving. In production media lives in Supabase
+  // Storage, so legacy relative URLs are redirected to the public object.
+  // `/api/uploads/:filename` is the Vercel-facing alias: /uploads/* is rewritten
+  // there because serverless functions only live under /api.
+  const serveUpload: express.RequestHandler = (req, res) => {
     const cleanName = path.basename(req.params.filename);
+    if (USE_SUPABASE_BACKEND) {
+      const publicUrl = getSupabasePublicUrl(`uploads/${cleanName}`);
+      if (publicUrl) {
+        res.redirect(302, publicUrl);
+        return;
+      }
+    }
     const resolved = path.resolve(UPLOADS_DIR, cleanName);
     if (!resolved.startsWith(UPLOADS_DIR + path.sep)) {
       res.status(403).end();
@@ -266,7 +362,9 @@ async function startServer() {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.sendFile(resolved);
-  });
+  };
+  app.get('/uploads/:filename', serveUpload);
+  app.get('/api/uploads/:filename', serveUpload);
 
   app.get('/api/atelier', optionalAuth, (req: AuthedRequest, res) => {
     res.json(store.getSnapshot(req.userId ?? null));
@@ -296,8 +394,50 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  app.post('/api/auth/register', (req, res) => {
-    const result = store.register(req.body || {});
+  app.post('/api/auth/register', async (req, res) => {
+    const body = req.body || {};
+
+    // Production: credentials are owned by Supabase Auth. The service-role
+    // admin client creates the confirmed user; the ARTÉLIA profile is stored
+    // with the same id so login can map 1:1.
+    if (USE_SUPABASE_AUTH && supabaseAdmin) {
+      const pre = store.validateRegistration(body);
+      if ('error' in pre) {
+        res.status(400).json({ error: pre.error });
+        return;
+      }
+      const password = String(body.password || '');
+      const { data, error } = await supabaseAdmin.auth.admin.createUser({
+        email: pre.email,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          username: pre.username,
+          display_name: pre.displayName,
+        },
+      });
+      if (error || !data.user) {
+        const duplicate = /already|exists|registered/i.test(error?.message || '');
+        console.error('[artelia] Supabase Auth sign-up failed:', error?.message);
+        res.status(400).json({
+          error: duplicate
+            ? 'An account with this email already exists.'
+            : 'Could not create your account. Please try again.',
+        });
+        return;
+      }
+      const result = store.registerWithSupabaseIdentity(body, data.user.id);
+      if ('error' in result) {
+        await supabaseAdmin.auth.admin.deleteUser(data.user.id).catch(() => {});
+        res.status(400).json({ error: result.error });
+        return;
+      }
+      setSessionCookie(req, res, result.token);
+      res.status(201).json(result);
+      return;
+    }
+
+    const result = store.register(body);
     if ('error' in result) {
       res.status(400).json({ error: result.error });
       return;
@@ -306,9 +446,34 @@ async function startServer() {
     res.status(201).json(result);
   });
 
-  app.post('/api/auth/login', (req, res) => {
-    const { email, password } = req.body || {};
-    const result = store.login(String(email || ''), String(password || ''));
+  app.post('/api/auth/login', async (req, res) => {
+    const email = String(req.body?.email || '');
+    const password = String(req.body?.password || '');
+
+    if (USE_SUPABASE_AUTH && supabaseAuth) {
+      const { data, error } = await supabaseAuth.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error || !data.user) {
+        res.status(401).json({ error: 'Invalid email or password.' });
+        return;
+      }
+      const profile = store.findProfileForAuthUser(data.user.id);
+      if (!profile) {
+        res.status(403).json({
+          error:
+            'This account is not linked to an ARTÉLIA profile yet. Please create an account instead.',
+        });
+        return;
+      }
+      const token = signSessionToken(profile.id);
+      setSessionCookie(req, res, token);
+      res.json({ profile, token });
+      return;
+    }
+
+    const result = store.login(email, password);
     if ('error' in result) {
       res.status(401).json({ error: result.error });
       return;
@@ -317,29 +482,64 @@ async function startServer() {
     res.json(result);
   });
 
-  app.post('/api/auth/switch-demo', (req, res) => {
-    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SWITCH !== 'true') {
-      res.status(403).json({ error: 'Quick profile switching is disabled in production.' });
+  // Completes an OAuth (Google) sign-in initiated from the browser with
+  // Supabase Auth. The browser finishes the Supabase redirect flow, then
+  // posts the Supabase access token here. The token is verified with the
+  // service-role client, the ARTÉLIA profile is linked or created, and the
+  // normal session cookie is issued. The provider client secret never
+  // touches this codebase; Supabase owns the OAuth exchange.
+  app.post('/api/auth/oauth/session', async (req, res) => {
+    const accessToken = String(req.body?.accessToken || '').trim();
+    if (!accessToken) {
+      res.status(400).json({ error: 'Missing OAuth access token.' });
       return;
     }
-    const { profileId } = req.body || {};
-    const result = store.switchDemoProfile(String(profileId || ''));
-    if (!result) {
-      res.status(404).json({ error: 'Demo profile not found.' });
+    if (!supabaseAdmin) {
+      res.status(503).json({
+        error: 'Supabase authentication is not configured on the server.',
+      });
+      return;
+    }
+    const { data, error: userError } = await supabaseAdmin.auth.getUser(
+      accessToken,
+    );
+    if (userError || !data.user) {
+      res.status(401).json({
+        error: 'Your Google session expired or is invalid. Please try again.',
+      });
+      return;
+    }
+    const user = data.user;
+    const meta = (user.user_metadata || {}) as Record<string, unknown>;
+    const email = String(user.email || '');
+    const fallbackName = email.includes('@') ? email.split('@')[0] : '';
+    const result = store.signInWithOAuthIdentity({
+      id: user.id,
+      email,
+      displayName: String(
+        meta.full_name || meta.name || fallbackName || 'New Artist',
+      ),
+      avatarUrl: String(meta.avatar_url || meta.picture || ''),
+    });
+    if ('error' in result) {
+      res.status(400).json({ error: result.error });
       return;
     }
     setSessionCookie(req, res, result.token);
     res.json(result);
   });
 
-  app.patch('/api/profiles/me', requireAuth, (req: AuthedRequest, res) => {
+  app.patch('/api/profiles/me', requireAuth, async (req: AuthedRequest, res) => {
     const result = store.updateProfile(req.userId!, req.body || {});
     if ('error' in result) {
       const status = result.error === 'Profile not found.' ? 404 : 400;
       res.status(status).json({ error: result.error });
       return;
     }
-    res.json(result);
+    if (result.orphanedMedia?.length) {
+      await destroyCloudinaryAssets(result.orphanedMedia);
+    }
+    res.json({ profile: result.profile });
   });
 
   app.post('/api/profiles/me/achievements', requireAuth, (req: AuthedRequest, res) => {
@@ -393,7 +593,36 @@ async function startServer() {
     res.json(result);
   });
 
-  app.post('/api/upload', requireAuth, (req: AuthedRequest, res) => {
+  // Issues a short-lived signed Cloudinary upload for the signed-in user. The
+  // browser uploads directly to Cloudinary; the API secret never leaves the
+  // server and the public_id is confined to the user's own folder.
+  app.post('/api/uploads/sign', requireAuth, (req: AuthedRequest, res) => {
+    const mimeType = String(req.body?.mimeType || '');
+    if (!ALLOWED_UPLOAD_MIME[mimeType]) {
+      res.status(400).json({
+        error:
+          'Unsupported file format. Allowed: JPG, PNG, WEBP, GIF, MP4, WEBM, MP3, WAV, GLB, or PDF.',
+      });
+      return;
+    }
+    if (!isCloudinaryConfigured) {
+      res.status(503).json({
+        error:
+          'Media storage is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to the server environment.',
+      });
+      return;
+    }
+    const signed = createCloudinaryUploadSignature(req.userId!, mimeType);
+    if (!signed) {
+      res.status(502).json({ error: 'Unable to prepare media storage.' });
+      return;
+    }
+    res.status(201).json({ ...signed, mimeType });
+  });
+
+  // Server-side upload fallback for small files. Uses Cloudinary when configured
+  // and the local disk only in local development.
+  app.post('/api/upload', requireAuth, async (req: AuthedRequest, res) => {
     const { mimeType, dataBase64 } = req.body || {};
     const ext = ALLOWED_UPLOAD_MIME[String(mimeType || '')];
     if (!ext) {
@@ -420,6 +649,28 @@ async function startServer() {
       return;
     }
 
+    if (isCloudinaryConfigured) {
+      const uploaded = await uploadBufferToCloudinary(
+        buffer,
+        String(mimeType),
+        req.userId!,
+      );
+      if (!uploaded) {
+        res.status(502).json({ error: 'Media storage upload failed.' });
+        return;
+      }
+      res.status(201).json(uploaded);
+      return;
+    }
+
+    if (USE_SUPABASE_BACKEND) {
+      res.status(503).json({
+        error:
+          'Media storage is not configured. Add Cloudinary credentials to the server environment.',
+      });
+      return;
+    }
+
     const fileName = `${crypto.randomUUID()}.${ext}`;
     const targetPath = path.resolve(UPLOADS_DIR, fileName);
     if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
@@ -428,6 +679,25 @@ async function startServer() {
     }
     fs.writeFileSync(targetPath, buffer);
     res.status(201).json({ url: `/uploads/${fileName}`, mimeType });
+  });
+
+  // Explicit cleanup when a user removes media before saving. Only assets inside
+  // the caller's own Cloudinary folder can be deleted.
+  app.post('/api/uploads/delete', requireAuth, async (req: AuthedRequest, res) => {
+    const publicId = String(req.body?.publicId || '');
+    if (!isCloudinaryConfigured) {
+      res.json({ deleted: false });
+      return;
+    }
+    if (!isOwnedCloudinaryPublicId(publicId, req.userId!)) {
+      res.status(403).json({ error: 'You can only delete your own media.' });
+      return;
+    }
+    const deleted = await destroyCloudinaryAsset(
+      publicId,
+      String(req.body?.mimeType || ''),
+    );
+    res.json({ deleted });
   });
 
   app.post('/api/artworks', requireAuth, (req: AuthedRequest, res) => {
@@ -439,7 +709,7 @@ async function startServer() {
     res.status(201).json(result);
   });
 
-  app.patch('/api/artworks/:id', requireAuth, (req: AuthedRequest, res) => {
+  app.patch('/api/artworks/:id', requireAuth, async (req: AuthedRequest, res) => {
     const result = store.updateArtwork(req.userId!, String(req.params.id), req.body || {});
     if ('error' in result) {
       const status = result.error.includes('own')
@@ -450,17 +720,23 @@ async function startServer() {
       res.status(status).json({ error: result.error });
       return;
     }
-    res.json(result);
+    if (result.orphanedMedia?.length) {
+      await destroyCloudinaryAssets(result.orphanedMedia);
+    }
+    res.json({ artwork: result.artwork });
   });
 
-  app.delete('/api/artworks/:id', requireAuth, (req: AuthedRequest, res) => {
+  app.delete('/api/artworks/:id', requireAuth, async (req: AuthedRequest, res) => {
     const result = store.deleteArtwork(req.userId!, String(req.params.id));
     if ('error' in result) {
       const status = result.error.includes('own') ? 403 : 404;
       res.status(status).json({ error: result.error });
       return;
     }
-    res.json(result);
+    if (result.orphanedMedia?.length) {
+      await destroyCloudinaryAssets(result.orphanedMedia);
+    }
+    res.json({ deleted: result.deleted });
   });
 
   app.post('/api/artworks/:id/like', requireAuth, (req: AuthedRequest, res) => {
@@ -738,25 +1014,20 @@ async function startServer() {
     res.status(201).json(result);
   });
 
-  const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd) {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
-    });
+  if (options.attachFrontend) {
+    await options.attachFrontend(app);
   }
 
-  const port = Number(process.env.PORT || 3000);
-  server.listen(port, '0.0.0.0', () => {
-    console.log(`ARTÉLIA server listening on http://localhost:${port}`);
+  // Explicit error handler so a thrown route never leaves the Vercel Function
+  // in an undefined state.
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('[artelia] Unhandled API error:', err);
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
+    res.status(500).json({ error: 'Internal server error.' });
   });
-}
 
-startServer();
+  return app;
+}

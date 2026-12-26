@@ -22,6 +22,84 @@ import type {
 
 let activeToken: string | null = null;
 
+// Optional external API origin. Leave empty when the frontend and API share an
+// origin (local `npm run dev`, `npm start`, or the unified Vercel deployment).
+// A trailing slash is stripped for safe concatenation.
+export const API_BASE_URL = String(
+  (import.meta.env?.VITE_API_BASE_URL as string | undefined) || '',
+)
+  .trim()
+  .replace(/\/+$/, '');
+
+// WebSockets only run in the standalone Node server (local dev / non-Vercel
+// hosts). On Vercel the app falls back to polling the snapshot.
+export const IS_WEBSOCKET_AVAILABLE = (() => {
+  const explicit = String(
+    (import.meta.env?.VITE_ENABLE_WS as string | undefined) || '',
+  ).trim();
+  if (explicit === 'true') return true;
+  if (explicit === 'false') return false;
+  if (import.meta.env?.VITE_WS_URL) return true;
+  if (typeof window === 'undefined') return false;
+  return ['localhost', '127.0.0.1'].includes(window.location.hostname);
+})();
+
+export function resolveApiUrl(path: string): string {
+  if (!API_BASE_URL || /^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+// Rewrites server-relative media paths ("/uploads/...") to absolute URLs when
+// the API lives on a different origin. Applied to every API/WebSocket payload
+// so all avatar, cover and artwork URLs render.
+export function resolveUploadUrls<T>(value: T): T {
+  if (!API_BASE_URL || value == null) return value;
+  if (typeof value === 'string') {
+    return (
+      value.startsWith('/uploads/') ? `${API_BASE_URL}${value}` : value
+    ) as unknown as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((entry) => resolveUploadUrls(entry)) as unknown as T;
+  }
+  if (typeof value === 'object') {
+    const result: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      result[key] = resolveUploadUrls(entry);
+    }
+    return result as T;
+  }
+  return value;
+}
+
+// Resolves a WebSocket path (e.g. "/ws?token=...") against, in order:
+// VITE_WS_URL, VITE_API_BASE_URL, or the current page origin.
+export function resolveWsUrl(path: string): string {
+  const explicitWs = String(
+    (import.meta.env?.VITE_WS_URL as string | undefined) || '',
+  )
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/ws$/i, '');
+  if (explicitWs) {
+    const base = /^wss?:\/\//i.test(explicitWs)
+      ? explicitWs
+      : explicitWs.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+    return `${base}${path}`;
+  }
+  if (API_BASE_URL) {
+    try {
+      const parsed = new URL(API_BASE_URL);
+      const protocol = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
+      return `${protocol}//${parsed.host}${path}`;
+    } catch {
+      // Fall through to same-origin resolution below.
+    }
+  }
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${window.location.host}${path}`;
+}
+
 export function setAuthToken(token: string | null) {
   activeToken = token;
 }
@@ -48,6 +126,82 @@ export function sanitizeClientUrl(value: string | undefined | null): string {
   }
 }
 
+function base64ToBlob(dataBase64: string, mimeType: string): Blob {
+  const base64 = dataBase64.includes(',')
+    ? dataBase64.split(',').pop() || ''
+    : dataBase64;
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes.buffer as ArrayBuffer], { type: mimeType });
+}
+
+// Vercel Functions cap request bodies at 4.5 MB. Media is uploaded directly to
+// Cloudinary with a short-lived server signature so large files never pass
+// through the Function and the Cloudinary API secret stays server-side.
+interface CloudinaryUploadSignature {
+  cloudName: string;
+  apiKey: string;
+  uploadUrl: string;
+  timestamp: number;
+  folder: string;
+  publicId: string;
+  signature: string;
+  fileName: string;
+}
+
+async function uploadToCloudinary(
+  mimeType: string,
+  dataBase64: string,
+): Promise<{ url: string; publicId: string; mimeType: string }> {
+  const signed = await apiFetch<CloudinaryUploadSignature>('/api/uploads/sign', {
+    method: 'POST',
+    body: JSON.stringify({ mimeType }),
+  });
+
+  const form = new FormData();
+  form.append('file', base64ToBlob(dataBase64, mimeType), signed.fileName);
+  form.append('api_key', signed.apiKey);
+  form.append('timestamp', String(signed.timestamp));
+  form.append('folder', signed.folder);
+  form.append('public_id', signed.publicId);
+  form.append('signature', signed.signature);
+
+  const response = await fetch(signed.uploadUrl, {
+    method: 'POST',
+    body: form,
+  });
+  const payload = (await response.json().catch(() => null)) as
+    | {
+        secure_url?: string;
+        public_id?: string;
+        error?: { message?: string };
+      }
+    | null;
+  if (!response.ok || !payload?.secure_url || !payload.public_id) {
+    throw new Error(
+      payload?.error?.message || 'Cloudinary upload failed. Please try again.',
+    );
+  }
+  return {
+    url: payload.secure_url,
+    publicId: payload.public_id,
+    mimeType,
+  };
+}
+
+export class ApiRequestError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiRequestError';
+    this.status = status;
+  }
+}
+
 async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers || {});
   if (!headers.has('Content-Type') && init?.body) {
@@ -58,16 +212,19 @@ async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
     headers.set('Authorization', `Bearer ${activeToken}`);
   }
 
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     ...init,
     headers,
-    credentials: 'same-origin',
+    credentials: 'include',
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error((data as { error?: string }).error || 'Request failed');
+    throw new ApiRequestError(
+      (data as { error?: string }).error || 'Request failed',
+      res.status,
+    );
   }
-  return data as T;
+  return resolveUploadUrls(data as T);
 }
 
 export interface SaveArtworkPayload {
@@ -82,6 +239,7 @@ export interface SaveArtworkPayload {
   materialsUsed?: string[];
   toolsUsed?: string[];
   mediaUrl?: string;
+  mediaPublicId?: string;
   mimeType?: string;
   aspectRatio?: Artwork['media'][0]['aspectRatio'];
   fileName?: string;
@@ -118,12 +276,6 @@ export const atelierApi = {
     apiFetch<{ profile: Profile; token: string }>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
-    }),
-
-  switchDemo: (profileId: string) =>
-    apiFetch<{ profile: Profile; token: string }>('/api/auth/switch-demo', {
-      method: 'POST',
-      body: JSON.stringify({ profileId }),
     }),
 
   updateMyProfile: (patch: Partial<Profile>) =>
@@ -170,10 +322,35 @@ export const atelierApi = {
       { method: 'POST' },
     ),
 
-  uploadMedia: (mimeType: string, dataBase64: string) =>
-    apiFetch<{ url: string; mimeType: string }>('/api/upload', {
+  uploadMedia: async (
+    mimeType: string,
+    dataBase64: string,
+  ): Promise<{ url: string; publicId?: string; mimeType: string }> => {
+    try {
+      return await uploadToCloudinary(mimeType, dataBase64);
+    } catch (err) {
+      // Media storage not configured (local dev / missing Cloudinary env):
+      // fall back to the small-file server route, which uses local disk in dev.
+      if (
+        err instanceof ApiRequestError &&
+        (err.status === 501 || err.status === 503)
+      ) {
+        return apiFetch<{ url: string; publicId?: string; mimeType: string }>(
+          '/api/upload',
+          {
+            method: 'POST',
+            body: JSON.stringify({ mimeType, dataBase64 }),
+          },
+        );
+      }
+      throw err;
+    }
+  },
+
+  deleteMedia: (publicId: string, mimeType?: string) =>
+    apiFetch<{ deleted: boolean }>('/api/uploads/delete', {
       method: 'POST',
-      body: JSON.stringify({ mimeType, dataBase64 }),
+      body: JSON.stringify({ publicId, mimeType }),
     }),
 
   createArtwork: (payload: SaveArtworkPayload) =>
@@ -320,6 +497,12 @@ export const atelierApi = {
       method: 'PATCH',
       body: JSON.stringify(patch),
     }),
+
+  establishOAuthSession: (accessToken: string) =>
+    apiFetch<{ profile: Profile; token: string; isNewRegistration: boolean }>(
+      '/api/auth/oauth/session',
+      { method: 'POST', body: JSON.stringify({ accessToken }) },
+    ),
 
   createCommunityPost: (payload: {
     postType: CommunityPostType;

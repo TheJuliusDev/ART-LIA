@@ -1,6 +1,8 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { supabaseAdmin, USE_SUPABASE_BACKEND } from './supabase.ts';
+import { isOwnedCloudinaryPublicId } from './cloudinary.ts';
 import type {
   Achievement,
   AchievementType,
@@ -51,6 +53,9 @@ interface AuthAccount {
   profileId: string;
   email: string;
   passwordHash: string;
+  // Present when credentials are managed by Supabase Auth (production).
+  authUserId?: string;
+  authProvider?: 'local' | 'supabase';
 }
 
 interface ProfileRecord {
@@ -69,6 +74,8 @@ interface ProfileRecord {
   creativeNotes: string;
   followerCount: number;
   followingCount: number;
+  avatarPublicId?: string;
+  coverPublicId?: string;
   createdAt: string;
 }
 
@@ -162,9 +169,20 @@ interface PersistedDatabase {
   reports: ModerationReport[];
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+// Local JSON store location for development. In production on Vercel the
+// Supabase-backed state row and Storage bucket are used instead, so this
+// directory is never written to.
+const DATA_DIR = process.env.ARTELIA_DATA_DIR
+  ? path.resolve(process.env.ARTELIA_DATA_DIR)
+  : path.resolve(process.cwd(), 'data');
 const DB_PATH = path.join(DATA_DIR, 'artelia-db.json');
 export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+
+// Single JSONB row holding the normalized atelier document when the API runs
+// on Vercel. Kept private: only the service-role key can read or write it.
+const SUPABASE_STATE_TABLE =
+  process.env.ARTELIA_STATE_TABLE || 'artelia_state';
+const SUPABASE_STATE_ROW_ID = 'primary';
 
 const SESSION_SECRET =
   process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16
@@ -261,13 +279,9 @@ export function slugify(input: string): string {
     .slice(0, 48);
 }
 
-export const DEMO_PROFILE_IDS = new Set([
-  'prof-soraia',
-  'prof-kenji',
-  'prof-amara',
-  'prof-elena',
-  'prof-mateo',
-]);
+// Demo profiles/artworks are never seeded in production. They can be enabled
+// for local UI exploration only with ARTELIA_SEED_DEMO=true.
+const SEED_DEMO_CONTENT = process.env.ARTELIA_SEED_DEMO === 'true';
 
 const VALID_AVAILABILITY = new Set<Profile['availabilityStatus']>([
   'open_to_commissions',
@@ -363,8 +377,15 @@ const VALID_COMMUNITY_LAYOUTS = new Set<CommunityLayout>([
 
 class AtelierStore {
   private db: PersistedDatabase;
+  private remoteDirty = false;
 
   constructor() {
+    if (USE_SUPABASE_BACKEND) {
+      // Seed in memory only. Each serverless request hydrates from Supabase
+      // (and writes the seed on first use) instead of touching the filesystem.
+      this.db = this.buildInitialRelationalDb();
+      return;
+    }
     fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.mkdirSync(UPLOADS_DIR, { recursive: true });
     this.db = this.loadOrSeed();
@@ -404,7 +425,11 @@ class AtelierStore {
   }
 
   private buildInitialRelationalDb(): PersistedDatabase {
-    const demoPassword = hashPassword('atelier2026');
+    const demoProfiles = SEED_DEMO_CONTENT ? SEED_PROFILES : [];
+    const demoArtworks = SEED_DEMO_CONTENT ? SEED_ARTWORKS : [];
+    const demoPassword = SEED_DEMO_CONTENT
+      ? hashPassword('atelier2026')
+      : '';
     const disciplines: Discipline[] = structuredClone(SEED_DISCIPLINES);
     const categories: CatalogOption[] = structuredClone(SEED_CATEGORIES);
     const skills: CatalogOption[] = structuredClone(SEED_SKILLS);
@@ -418,7 +443,7 @@ class AtelierStore {
     const profileTools: ProfileToolLink[] = [];
     const achievements: Achievement[] = [];
 
-    const profiles: ProfileRecord[] = SEED_PROFILES.map((sp) => {
+    const profiles: ProfileRecord[] = demoProfiles.map((sp) => {
       let discOrder = 0;
       for (const dSlug of sp.disciplines) {
         const disc = this.upsertCatalogItem(
@@ -515,7 +540,7 @@ class AtelierStore {
     const artworkMaterials: Array<{ artworkId: string; materialId: string }> = [];
     const artworkTools: Array<{ artworkId: string; toolId: string }> = [];
 
-    const artworks: ArtworkRecord[] = SEED_ARTWORKS.map((sa) => {
+    const artworks: ArtworkRecord[] = demoArtworks.map((sa) => {
       const disc =
         disciplines.find((d) => d.slug === sa.disciplineSlug) || disciplines[0];
       const cat =
@@ -592,10 +617,11 @@ class AtelierStore {
     return {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       profiles,
-      accounts: SEED_PROFILES.map((p) => ({
+      accounts: demoProfiles.map((p) => ({
         profileId: p.id,
         email: `${p.username}@artelia.gallery`,
         passwordHash: demoPassword,
+        authProvider: 'local' as const,
       })),
       disciplines,
       categories,
@@ -614,40 +640,60 @@ class AtelierStore {
       artworkTags,
       artworkMaterials,
       artworkTools,
-      comments: structuredClone(SEED_COMMENTS),
-      collections: structuredClone(SEED_COLLECTIONS),
-      communityPosts: structuredClone(SEED_COMMUNITY_POSTS),
-      communityComments: structuredClone(SEED_COMMUNITY_COMMENTS),
-      communityReactions: [
-        { postId: 'cp-1', profileId: 'prof-soraia' },
-        { postId: 'cp-2', profileId: 'prof-soraia' },
-      ],
-      collaborationRequests: structuredClone(SEED_COLLABORATION_REQUESTS),
+      comments: SEED_DEMO_CONTENT ? structuredClone(SEED_COMMENTS) : [],
+      collections: SEED_DEMO_CONTENT ? structuredClone(SEED_COLLECTIONS) : [],
+      communityPosts: SEED_DEMO_CONTENT
+        ? structuredClone(SEED_COMMUNITY_POSTS)
+        : [],
+      communityComments: SEED_DEMO_CONTENT
+        ? structuredClone(SEED_COMMUNITY_COMMENTS)
+        : [],
+      communityReactions: SEED_DEMO_CONTENT
+        ? [
+            { postId: 'cp-1', profileId: 'prof-soraia' },
+            { postId: 'cp-2', profileId: 'prof-soraia' },
+          ]
+        : [],
+      collaborationRequests: SEED_DEMO_CONTENT
+        ? structuredClone(SEED_COLLABORATION_REQUESTS)
+        : [],
       userFeedPreferences: {},
-      opportunities: structuredClone(SEED_OPPORTUNITIES),
-      applications: [
-        {
-          id: 'app-1',
-          opportunityId: 'opp-2',
-          applicantId: 'prof-soraia',
-          portfolioUrl: 'https://soraiavane.studio',
-          proposal:
-            'Interested in collaborating on tactile exhibition surface direction for the Spring retrospective.',
-          status: 'shortlisted',
-          createdAt: '2026-11-21T14:00:00Z',
-        },
-      ],
-      conversations: structuredClone(SEED_CONVERSATIONS),
-      commissionRequests: structuredClone(SEED_COMMISSIONS),
-      likes: [
-        { artworkId: 'art-1', profileId: 'prof-kenji' },
-        { artworkId: 'art-2', profileId: 'prof-soraia' },
-        { artworkId: 'art-5', profileId: 'prof-soraia' },
-      ],
-      follows: [
-        { followerId: 'prof-soraia', followingId: 'prof-kenji' },
-        { followerId: 'prof-soraia', followingId: 'prof-elena' },
-      ],
+      opportunities: SEED_DEMO_CONTENT
+        ? structuredClone(SEED_OPPORTUNITIES)
+        : [],
+      applications: SEED_DEMO_CONTENT
+        ? [
+            {
+              id: 'app-1',
+              opportunityId: 'opp-2',
+              applicantId: 'prof-soraia',
+              portfolioUrl: 'https://soraiavane.studio',
+              proposal:
+                'Interested in collaborating on tactile exhibition surface direction for the Spring retrospective.',
+              status: 'shortlisted',
+              createdAt: '2026-11-21T14:00:00Z',
+            },
+          ]
+        : [],
+      conversations: SEED_DEMO_CONTENT
+        ? structuredClone(SEED_CONVERSATIONS)
+        : [],
+      commissionRequests: SEED_DEMO_CONTENT
+        ? structuredClone(SEED_COMMISSIONS)
+        : [],
+      likes: SEED_DEMO_CONTENT
+        ? [
+            { artworkId: 'art-1', profileId: 'prof-kenji' },
+            { artworkId: 'art-2', profileId: 'prof-soraia' },
+            { artworkId: 'art-5', profileId: 'prof-soraia' },
+          ]
+        : [],
+      follows: SEED_DEMO_CONTENT
+        ? [
+            { followerId: 'prof-soraia', followingId: 'prof-kenji' },
+            { followerId: 'prof-soraia', followingId: 'prof-elena' },
+          ]
+        : [],
       blocks: [],
       reports: [],
     };
@@ -826,6 +872,8 @@ class AtelierStore {
             : seedMatch?.creativeNotes || '',
         followerCount: Number(lp.followerCount) || 0,
         followingCount: Number(lp.followingCount) || 0,
+        avatarPublicId: typeof lp.avatarPublicId === 'string' ? lp.avatarPublicId : undefined,
+        coverPublicId: typeof lp.coverPublicId === 'string' ? lp.coverPublicId : undefined,
         createdAt: lp.createdAt || new Date().toISOString(),
       };
     });
@@ -954,16 +1002,22 @@ class AtelierStore {
       collections: Array.isArray(raw.collections) ? (raw.collections as ArtCollection[]) : [],
       communityPosts: Array.isArray(raw.communityPosts)
         ? (raw.communityPosts as CommunityPost[])
-        : structuredClone(SEED_COMMUNITY_POSTS),
+        : SEED_DEMO_CONTENT
+          ? structuredClone(SEED_COMMUNITY_POSTS)
+          : [],
       communityComments: Array.isArray(raw.communityComments)
         ? (raw.communityComments as CommunityComment[])
-        : structuredClone(SEED_COMMUNITY_COMMENTS),
+        : SEED_DEMO_CONTENT
+          ? structuredClone(SEED_COMMUNITY_COMMENTS)
+          : [],
       communityReactions: Array.isArray(raw.communityReactions)
         ? (raw.communityReactions as Array<{ postId: string; profileId: string }>)
         : [],
       collaborationRequests: Array.isArray(raw.collaborationRequests)
         ? (raw.collaborationRequests as CollaborationRequest[])
-        : structuredClone(SEED_COLLABORATION_REQUESTS),
+        : SEED_DEMO_CONTENT
+          ? structuredClone(SEED_COLLABORATION_REQUESTS)
+          : [],
       userFeedPreferences:
         raw.userFeedPreferences && typeof raw.userFeedPreferences === 'object'
           ? (raw.userFeedPreferences as Record<string, UserFeedPreferences>)
@@ -1252,6 +1306,14 @@ class AtelierStore {
           typeof rawProf.creativeNotes === 'string' ? rawProf.creativeNotes : '',
         followerCount: Number(rawProf.followerCount) || 0,
         followingCount: Number(rawProf.followingCount) || 0,
+        avatarPublicId:
+          typeof rawProf.avatarPublicId === 'string'
+            ? rawProf.avatarPublicId
+            : undefined,
+        coverPublicId:
+          typeof rawProf.coverPublicId === 'string'
+            ? rawProf.coverPublicId
+            : undefined,
         createdAt: rawProf.createdAt || new Date().toISOString(),
       };
     });
@@ -1282,23 +1344,31 @@ class AtelierStore {
 
     const communityPosts: CommunityPost[] = Array.isArray(raw.communityPosts)
       ? structuredClone(raw.communityPosts as CommunityPost[])
-      : structuredClone(SEED_COMMUNITY_POSTS);
+      : SEED_DEMO_CONTENT
+        ? structuredClone(SEED_COMMUNITY_POSTS)
+        : [];
     const communityComments: CommunityComment[] = Array.isArray(raw.communityComments)
       ? structuredClone(raw.communityComments as CommunityComment[])
-      : structuredClone(SEED_COMMUNITY_COMMENTS);
+      : SEED_DEMO_CONTENT
+        ? structuredClone(SEED_COMMUNITY_COMMENTS)
+        : [];
     const communityReactions: Array<{ postId: string; profileId: string }> = Array.isArray(
       raw.communityReactions,
     )
       ? structuredClone(raw.communityReactions as Array<{ postId: string; profileId: string }>)
-      : [
-          { postId: 'cp-1', profileId: 'prof-soraia' },
-          { postId: 'cp-2', profileId: 'prof-soraia' },
-        ];
+      : SEED_DEMO_CONTENT
+        ? [
+            { postId: 'cp-1', profileId: 'prof-soraia' },
+            { postId: 'cp-2', profileId: 'prof-soraia' },
+          ]
+        : [];
     const collaborationRequests: CollaborationRequest[] = Array.isArray(
       raw.collaborationRequests,
     )
       ? structuredClone(raw.collaborationRequests as CollaborationRequest[])
-      : structuredClone(SEED_COLLABORATION_REQUESTS);
+      : SEED_DEMO_CONTENT
+        ? structuredClone(SEED_COLLABORATION_REQUESTS)
+        : [];
     const userFeedPreferences: Record<string, UserFeedPreferences> =
       raw.userFeedPreferences && typeof raw.userFeedPreferences === 'object'
         ? structuredClone(raw.userFeedPreferences as Record<string, UserFeedPreferences>)
@@ -1328,46 +1398,54 @@ class AtelierStore {
     };
   }
 
+  private normalizeLoadedDb(
+    parsed: PersistedDatabase & Record<string, unknown>,
+  ): PersistedDatabase {
+    const hasNormalizedTables =
+      Array.isArray(parsed.profileDisciplines) &&
+      Array.isArray(parsed.profileSkills) &&
+      Array.isArray(parsed.achievements);
+    const hasV4Tables =
+      Array.isArray(parsed.categories) &&
+      Array.isArray(parsed.artworkCategories) &&
+      Array.isArray(parsed.communityPosts) &&
+      Array.isArray(parsed.collaborationRequests);
+    const hasInlineLegacyProfileFields = parsed.profiles.some((p) => {
+      const rec = p as unknown as Record<string, unknown>;
+      return (
+        Array.isArray(rec.disciplines) ||
+        Array.isArray(rec.skills) ||
+        Array.isArray(rec.materials) ||
+        Array.isArray(rec.tools) ||
+        Array.isArray(rec.achievements)
+      );
+    });
+
+    if (
+      parsed.schemaVersion === CURRENT_SCHEMA_VERSION &&
+      hasNormalizedTables &&
+      hasV4Tables &&
+      !hasInlineLegacyProfileFields
+    ) {
+      return parsed;
+    }
+
+    return hasNormalizedTables
+      ? this.reconcileRelationalDb(parsed)
+      : this.migrateLegacyDb(parsed);
+  }
+
   private loadOrSeed(): PersistedDatabase {
     if (fs.existsSync(DB_PATH)) {
       try {
         const raw = fs.readFileSync(DB_PATH, 'utf-8');
         const parsed = JSON.parse(raw) as PersistedDatabase & Record<string, unknown>;
         if (parsed && Array.isArray(parsed.profiles) && Array.isArray(parsed.artworks)) {
-          const hasNormalizedTables =
-            Array.isArray(parsed.profileDisciplines) &&
-            Array.isArray(parsed.profileSkills) &&
-            Array.isArray(parsed.achievements);
-          const hasV4Tables =
-            Array.isArray(parsed.categories) &&
-            Array.isArray(parsed.artworkCategories) &&
-            Array.isArray(parsed.communityPosts) &&
-            Array.isArray(parsed.collaborationRequests);
-          const hasInlineLegacyProfileFields = parsed.profiles.some((p) => {
-            const rec = p as unknown as Record<string, unknown>;
-            return (
-              Array.isArray(rec.disciplines) ||
-              Array.isArray(rec.skills) ||
-              Array.isArray(rec.materials) ||
-              Array.isArray(rec.tools) ||
-              Array.isArray(rec.achievements)
-            );
-          });
-
-          if (
-            parsed.schemaVersion === CURRENT_SCHEMA_VERSION &&
-            hasNormalizedTables &&
-            hasV4Tables &&
-            !hasInlineLegacyProfileFields
-          ) {
-            return parsed;
+          const normalized = this.normalizeLoadedDb(parsed);
+          if (normalized !== parsed) {
+            this.save(normalized);
           }
-
-          const migrated = hasNormalizedTables
-            ? this.reconcileRelationalDb(parsed)
-            : this.migrateLegacyDb(parsed);
-          this.save(migrated);
-          return migrated;
+          return normalized;
         }
       } catch {
         // Fall back to fresh relational seed if file is corrupted
@@ -1379,7 +1457,79 @@ class AtelierStore {
     return initial;
   }
 
+  // Loads the latest persisted document from Supabase. Called at the start of
+  // every serverless request so writes from other Function instances are seen.
+  async syncFromRemote(): Promise<void> {
+    if (!USE_SUPABASE_BACKEND || !supabaseAdmin) return;
+
+    if (this.remoteDirty) {
+      // A previous flush failed; do not overwrite the pending in-memory state.
+      await this.flushToRemote();
+      return;
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from(SUPABASE_STATE_TABLE)
+      .select('data')
+      .eq('id', SUPABASE_STATE_ROW_ID)
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(
+        `Unable to read ARTÉLIA state from Supabase: ${error.message}`,
+      );
+    }
+
+    if (data?.data && typeof data.data === 'object') {
+      const parsed = data.data as PersistedDatabase & Record<string, unknown>;
+      if (Array.isArray(parsed.profiles) && Array.isArray(parsed.artworks)) {
+        const normalized = this.normalizeLoadedDb(parsed);
+        this.db = normalized;
+        // Persist back only when we had to normalize/migrate the shape.
+        if (normalized !== parsed) {
+          this.remoteDirty = true;
+          await this.flushToRemote();
+        }
+        return;
+      }
+    }
+
+    // First run: write the built-in relational seed to Supabase.
+    this.db = this.buildInitialRelationalDb();
+    this.remoteDirty = true;
+    await this.flushToRemote();
+  }
+
+  // Persists the current document to Supabase when a mutation marked it dirty.
+  async flushToRemote(): Promise<void> {
+    if (!USE_SUPABASE_BACKEND || !supabaseAdmin || !this.remoteDirty) return;
+
+    const snapshot = this.db;
+    const { error } = await supabaseAdmin
+      .from(SUPABASE_STATE_TABLE)
+      .upsert(
+        {
+          id: SUPABASE_STATE_ROW_ID,
+          schema_version: CURRENT_SCHEMA_VERSION,
+          data: snapshot,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' },
+      );
+
+    if (error) {
+      throw new Error(
+        `Unable to write ARTÉLIA state to Supabase: ${error.message}`,
+      );
+    }
+    this.remoteDirty = false;
+  }
+
   private save(nextDb: PersistedDatabase = this.db): void {
+    if (USE_SUPABASE_BACKEND) {
+      this.remoteDirty = true;
+      return;
+    }
     const tmpPath = `${DB_PATH}.tmp`;
     fs.writeFileSync(tmpPath, JSON.stringify(nextDb, null, 2), 'utf-8');
     fs.renameSync(tmpPath, DB_PATH);
@@ -1668,24 +1818,36 @@ class AtelierStore {
     return raw ? this.hydrateProfile(raw) : undefined;
   }
 
-  register(input: {
+  validateRegistration(input: {
     email: string;
     password: string;
     username: string;
     displayName: string;
     location?: string;
-  }): { profile: Profile; token: string } | { error: string } {
+  }):
+    | {
+        email: string;
+        username: string;
+        displayName: string;
+        location: string;
+      }
+    | { error: string } {
     const email = sanitizeText(input.email, 120).toLowerCase();
     const username = sanitizeText(input.username, 32)
       .toLowerCase()
       .replace(/[^a-z0-9._-]/g, '');
     const displayName = sanitizeText(input.displayName, 64);
+    const password = typeof input.password === 'string' ? input.password : '';
 
-    if (!email.includes('@') || input.password.length < 6) {
-      return { error: 'Valid email and password (6+ characters) are required.' };
+    if (!email.includes('@') || password.length < 6) {
+      return {
+        error: 'Valid email and password (6+ characters) are required.',
+      };
     }
     if (username.length < 3 || displayName.length < 2) {
-      return { error: 'Username (3+ chars) and full name (2+ chars) are required.' };
+      return {
+        error: 'Username (3+ chars) and full name (2+ chars) are required.',
+      };
     }
     if (this.db.accounts.some((a) => a.email === email)) {
       return { error: 'An account with this email already exists.' };
@@ -1693,14 +1855,36 @@ class AtelierStore {
     if (this.db.profiles.some((p) => p.username === username)) {
       return { error: 'This username is already taken.' };
     }
-
-    const rawProfile: ProfileRecord = {
-      id: `prof-${crypto.randomUUID().slice(0, 8)}`,
+    return {
+      email,
       username,
       displayName,
-      bio: '',
       location: sanitizeText(input.location, 80),
-      avatarUrl: '',
+    };
+  }
+
+  private createProfileForIdentity(
+    identity: {
+      id: string;
+      username: string;
+      displayName: string;
+      location: string;
+    },
+    account: {
+      email: string;
+      passwordHash: string;
+      authUserId?: string;
+      authProvider: 'local' | 'supabase';
+    },
+    avatarUrl?: string,
+  ): { profile: Profile; token: string } {
+    const rawProfile: ProfileRecord = {
+      id: identity.id,
+      username: identity.username,
+      displayName: identity.displayName,
+      bio: '',
+      location: identity.location,
+      avatarUrl: avatarUrl || '',
       coverUrl: '',
       availabilityStatus: 'open_to_commissions',
       isEmerging: true,
@@ -1716,13 +1900,175 @@ class AtelierStore {
     this.db.profiles.unshift(rawProfile);
     this.db.accounts.push({
       profileId: rawProfile.id,
-      email,
-      passwordHash: hashPassword(input.password),
+      email: account.email,
+      passwordHash: account.passwordHash,
+      authUserId: account.authUserId,
+      authProvider: account.authProvider,
     });
     this.save();
     return {
       profile: this.hydrateProfile(rawProfile),
       token: signSessionToken(rawProfile.id),
+    };
+  }
+
+  register(input: {
+    email: string;
+    password: string;
+    username: string;
+    displayName: string;
+    location?: string;
+  }): { profile: Profile; token: string } | { error: string } {
+    const valid = this.validateRegistration(input);
+    if ('error' in valid) return valid;
+    return this.createProfileForIdentity(
+      {
+        id: `prof-${crypto.randomUUID().slice(0, 8)}`,
+        username: valid.username,
+        displayName: valid.displayName,
+        location: valid.location,
+      },
+      {
+        email: valid.email,
+        passwordHash: hashPassword(input.password),
+        authProvider: 'local',
+      },
+    );
+  }
+
+  // Creates the ARTÉLIA profile for a user whose credentials already exist in
+  // Supabase Auth. The profile id is the Supabase auth user id so the two
+  // systems map 1:1 without an extra lookup column.
+  registerWithSupabaseIdentity(
+    input: {
+      email: string;
+      password: string;
+      username: string;
+      displayName: string;
+      location?: string;
+    },
+    authUserId: string,
+  ): { profile: Profile; token: string } | { error: string } {
+    const valid = this.validateRegistration(input);
+    if ('error' in valid) return valid;
+    if (
+      this.db.accounts.some(
+        (a) => a.authUserId === authUserId || a.profileId === authUserId,
+      )
+    ) {
+      return { error: 'An account with this identity already exists.' };
+    }
+    return this.createProfileForIdentity(
+      {
+        id: authUserId,
+        username: valid.username,
+        displayName: valid.displayName,
+        location: valid.location,
+      },
+      {
+        email: valid.email,
+        passwordHash: '',
+        authUserId,
+        authProvider: 'supabase',
+      },
+    );
+  }
+
+  findProfileForAuthUser(authUserId: string): Profile | undefined {
+    const direct = this.getProfileById(authUserId);
+    if (direct) return direct;
+    const account = this.db.accounts.find(
+      (a) => a.authUserId === authUserId,
+    );
+    return account ? this.getProfileById(account.profileId) : undefined;
+  }
+
+  // Links or creates an ARTÉLIA profile for a user authenticated with an
+  // OAuth provider (Google). Existing accounts are matched by auth user id
+  // first; otherwise an account with the same email is linked to the OAuth
+  // identity (no duplicate profiles). New identities get a profile whose id
+  // is the Supabase auth user id, mirroring registerWithSupabaseIdentity.
+  signInWithOAuthIdentity(authUser: {
+    id: string;
+    email: string;
+    displayName: string;
+    avatarUrl: string;
+  }): { profile: Profile; token: string; isNewRegistration: boolean } | { error: string } {
+    const email = sanitizeText(authUser.email, 120).toLowerCase();
+    if (!email.includes('@')) {
+      return { error: 'The OAuth provider did not share a valid email address.' };
+    }
+
+    // Returning user: the identity is already linked.
+    const linked = this.findProfileForAuthUser(authUser.id);
+    if (linked) {
+      return {
+        profile: linked,
+        token: signSessionToken(linked.id),
+        isNewRegistration: false,
+      };
+    }
+
+    // Existing account with the same email: link the OAuth identity to it.
+    const emailAccount = this.db.accounts.find((a) => a.email === email);
+    if (emailAccount) {
+      emailAccount.authUserId = authUser.id;
+      emailAccount.authProvider = 'supabase';
+      this.save();
+      const profile = this.getProfileById(emailAccount.profileId);
+      if (!profile) return { error: 'Linked account profile not found.' };
+      return {
+        profile,
+        token: signSessionToken(profile.id),
+        isNewRegistration: false,
+      };
+    }
+
+    // New OAuth user: derive a unique username from the email.
+    const rawPrefix = sanitizeText(email.split('@')[0], 32)
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, '');
+    const base = rawPrefix.length >= 3 ? rawPrefix.slice(0, 24) : '';
+    let username = base;
+    if (!username) {
+      let n = 0;
+      do {
+        username = `artist-${n.toString(36)}`;
+        n += 1;
+      } while (this.db.profiles.some((p) => p.username === username));
+    } else {
+      let n = 0;
+      while (this.db.profiles.some((p) => p.username === username)) {
+        n += 1;
+        username = `${base.slice(0, Math.max(1, base.length - 1 - String(n).length))}-${n}`;
+      }
+    }
+
+    const displayName =
+      sanitizeText(authUser.displayName, 64) ||
+      sanitizeText(email.split('@')[0], 64) ||
+      'New Artist';
+    const avatarUrl = sanitizeUrl(authUser.avatarUrl);
+
+    const created = this.createProfileForIdentity(
+      {
+        id: authUser.id,
+        username,
+        displayName,
+        location: '',
+      },
+      {
+        email,
+        passwordHash: '',
+        authUserId: authUser.id,
+        authProvider: 'supabase',
+      },
+      avatarUrl,
+    );
+    return {
+      profile: created.profile,
+      token: created.token,
+      isNewRegistration: true,
     };
   }
 
@@ -1737,13 +2083,6 @@ class AtelierStore {
     }
     const profile = this.getProfileById(account.profileId);
     if (!profile) return { error: 'Profile not found.' };
-    return { profile, token: signSessionToken(profile.id) };
-  }
-
-  switchDemoProfile(profileId: string): { profile: Profile; token: string } | null {
-    if (!DEMO_PROFILE_IDS.has(profileId)) return null;
-    const profile = this.getProfileById(profileId);
-    if (!profile) return null;
     return { profile, token: signSessionToken(profile.id) };
   }
 
@@ -1787,6 +2126,8 @@ class AtelierStore {
       websiteUrl: string;
       avatarUrl: string;
       coverUrl: string;
+      avatarPublicId: string;
+      coverPublicId: string;
       socialLinks: SocialLink[];
       disciplines: string[];
       skills: string[];
@@ -1796,9 +2137,13 @@ class AtelierStore {
       creativeNotes: string;
       achievements: Achievement[];
     }>,
-  ): { profile: Profile } | { error: string } {
+  ): {
+    profile: Profile;
+    orphanedMedia?: Array<{ publicId: string; mimeType?: string }>;
+  } | { error: string } {
     const profile = this.db.profiles.find((p) => p.id === profileId);
     if (!profile) return { error: 'Profile not found.' };
+    const orphanedMedia: Array<{ publicId: string; mimeType?: string }> = [];
 
     if (patch.username !== undefined) {
       const cleanUser = sanitizeText(patch.username, 32)
@@ -1839,6 +2184,24 @@ class AtelierStore {
     }
     if (patch.avatarUrl !== undefined) profile.avatarUrl = sanitizeUrl(patch.avatarUrl);
     if (patch.coverUrl !== undefined) profile.coverUrl = sanitizeUrl(patch.coverUrl);
+    if (patch.avatarPublicId !== undefined) {
+      const next = sanitizeText(patch.avatarPublicId, 220);
+      const safeNext =
+        next && isOwnedCloudinaryPublicId(next, profileId) ? next : '';
+      if (profile.avatarPublicId && profile.avatarPublicId !== safeNext) {
+        orphanedMedia.push({ publicId: profile.avatarPublicId });
+      }
+      profile.avatarPublicId = safeNext || undefined;
+    }
+    if (patch.coverPublicId !== undefined) {
+      const next = sanitizeText(patch.coverPublicId, 220);
+      const safeNext =
+        next && isOwnedCloudinaryPublicId(next, profileId) ? next : '';
+      if (profile.coverPublicId && profile.coverPublicId !== safeNext) {
+        orphanedMedia.push({ publicId: profile.coverPublicId });
+      }
+      profile.coverPublicId = safeNext || undefined;
+    }
     if (patch.availabilityStatus && VALID_AVAILABILITY.has(patch.availabilityStatus)) {
       profile.availabilityStatus = patch.availabilityStatus;
     }
@@ -1973,7 +2336,10 @@ class AtelierStore {
     }
 
     this.save();
-    return { profile: this.hydrateProfile(profile) };
+    return {
+      profile: this.hydrateProfile(profile),
+      ...(orphanedMedia.length > 0 ? { orphanedMedia } : {}),
+    };
   }
 
   private sanitizeAchievementInput(
@@ -2203,6 +2569,7 @@ class AtelierStore {
       materialsUsed?: string[];
       toolsUsed?: string[];
       mediaUrl?: string;
+      mediaPublicId?: string;
       mimeType?: string;
       aspectRatio?: ArtworkMedia['aspectRatio'];
       fileName?: string;
@@ -2274,6 +2641,11 @@ class AtelierStore {
 
     const artworkId = `art-${crypto.randomUUID().slice(0, 8)}`;
     const cleanUrl = sanitizeUrl(payload.mediaUrl || '');
+    const rawPublicId = sanitizeText(payload.mediaPublicId, 220);
+    const cleanPublicId =
+      rawPublicId && isOwnedCloudinaryPublicId(rawPublicId, artistId)
+        ? rawPublicId
+        : undefined;
 
     const width =
       typeof payload.width === 'number' && payload.width > 0
@@ -2306,7 +2678,7 @@ class AtelierStore {
       isFeatured: false,
       isCurated: false,
       ownershipDeclared: true,
-      likeCount: 1,
+      likeCount: 0,
       commentCount: 0,
       createdAt: new Date().toISOString(),
     };
@@ -2323,12 +2695,12 @@ class AtelierStore {
       width,
       height,
       durationSeconds,
+      publicId: cleanPublicId,
       generativeVariant: cleanUrl ? undefined : generativeVariant,
     };
 
     this.db.artworks.unshift(record);
     this.db.artworkMedia.push(mediaRecord);
-    this.db.likes.push({ artworkId, profileId: artistId });
     this.syncArtworkRelations(artworkId, artistId, {
       categories: rawCategories,
       tags: payload.tags || [],
@@ -2354,6 +2726,7 @@ class AtelierStore {
       materialsUsed: string[];
       toolsUsed: string[];
       mediaUrl: string;
+      mediaPublicId: string;
       mimeType: string;
       mediumType: Artwork['mediumType'];
       aspectRatio: ArtworkMedia['aspectRatio'];
@@ -2364,12 +2737,16 @@ class AtelierStore {
       durationSeconds: number;
       generativeVariant: ArtworkMedia['generativeVariant'];
     }>,
-  ): { artwork: Artwork } | { error: string } {
+  ): {
+    artwork: Artwork;
+    orphanedMedia?: Array<{ publicId: string; mimeType?: string }>;
+  } | { error: string } {
     const record = this.db.artworks.find((a) => a.id === artworkId);
     if (!record) return { error: 'Artwork not found.' };
     if (record.artistId !== artistId) {
       return { error: 'You can only edit your own works.' };
     }
+    const orphanedMedia: Array<{ publicId: string; mimeType?: string }> = [];
 
     if (payload.title !== undefined) {
       const cleanTitle = sanitizeText(payload.title, 140);
@@ -2426,6 +2803,7 @@ class AtelierStore {
     if (
       existingMedia &&
       (payload.mediaUrl !== undefined ||
+        payload.mediaPublicId !== undefined ||
         payload.mimeType !== undefined ||
         payload.aspectRatio !== undefined ||
         payload.generativeVariant !== undefined)
@@ -2454,6 +2832,18 @@ class AtelierStore {
       if (typeof payload.durationSeconds === 'number') {
         existingMedia.durationSeconds = Number(payload.durationSeconds.toFixed(2));
       }
+      if (payload.mediaPublicId !== undefined) {
+        const next = sanitizeText(payload.mediaPublicId, 220);
+        const safeNext =
+          next && isOwnedCloudinaryPublicId(next, artistId) ? next : '';
+        if (existingMedia.publicId && existingMedia.publicId !== safeNext) {
+          orphanedMedia.push({
+            publicId: existingMedia.publicId,
+            mimeType: existingMedia.mimeType,
+          });
+        }
+        existingMedia.publicId = safeNext || undefined;
+      }
       if (existingMedia.mediaUrl) {
         existingMedia.generativeVariant = undefined;
       } else if (
@@ -2472,18 +2862,27 @@ class AtelierStore {
     });
 
     this.save();
-    return { artwork: this.hydrateArtwork(record) };
+    return {
+      artwork: this.hydrateArtwork(record),
+      ...(orphanedMedia.length > 0 ? { orphanedMedia } : {}),
+    };
   }
 
   deleteArtwork(
     artistId: string,
     artworkId: string,
-  ): { deleted: boolean } | { error: string } {
+  ): {
+    deleted: boolean;
+    orphanedMedia?: Array<{ publicId: string; mimeType?: string }>;
+  } | { error: string } {
     const existing = this.db.artworks.find((a) => a.id === artworkId);
     if (!existing) return { error: 'Artwork not found.' };
     if (existing.artistId !== artistId) {
       return { error: 'You can only delete your own works.' };
     }
+    const orphanedMedia = this.db.artworkMedia
+      .filter((m) => m.artworkId === artworkId && m.publicId)
+      .map((m) => ({ publicId: m.publicId as string, mimeType: m.mimeType }));
     this.db.artworks = this.db.artworks.filter((a) => a.id !== artworkId);
     this.db.artworkMedia = this.db.artworkMedia.filter((m) => m.artworkId !== artworkId);
     this.db.artworkCategories = this.db.artworkCategories.filter(
@@ -2500,7 +2899,10 @@ class AtelierStore {
       col.artworkIds = col.artworkIds.filter((id) => id !== artworkId);
     });
     this.save();
-    return { deleted: true };
+    return {
+      deleted: true,
+      ...(orphanedMedia.length > 0 ? { orphanedMedia } : {}),
+    };
   }
 
   toggleLike(profileId: string, artworkId: string) {

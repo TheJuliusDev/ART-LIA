@@ -1,0 +1,11 @@
+# Do not upload local-only or generated artefacts to Vercel.
+.git
+.gitignore
+.vercel
+node_modules
+dist
+data
+coverage
+*.log
+mobile
+walkthrough.md
