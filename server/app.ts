@@ -542,6 +542,18 @@ export async function createApp(options: CreateAppOptions = {}) {
     res.json({ profile: result.profile });
   });
 
+  // Marks onboarding as completed for the authenticated user's profile.
+  // Marks the flag on the database-backed profile record; the user must not
+  // be able to set it through the generic profile PATCH.
+  app.post('/api/profiles/me/onboarding/complete', requireAuth, (req: AuthedRequest, res) => {
+    const result = store.completeOnboarding(req.userId!);
+    if ('error' in result) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  });
+
   app.post('/api/profiles/me/achievements', requireAuth, (req: AuthedRequest, res) => {
     const result = store.createAchievement(req.userId!, req.body || {});
     if ('error' in result) {

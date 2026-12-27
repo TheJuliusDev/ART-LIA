@@ -356,8 +356,10 @@ export default function App() {
     setAuthToken(nextSession.token);
     setSession(nextSession);
     await refreshSnapshot(true);
-    if (isNewRegistration) {
-      notify(`Welcome to ARTÉLIA, ${nextSession.profile.displayName}`);
+    if (nextSession.profile.onboardingCompleted === false) {
+      notify(
+        `Welcome to ARTÉLIA, ${nextSession.profile.displayName}.`,
+      );
       setSelectedArtistId(nextSession.profile.id);
       setProfileSetupModal({ open: true, mode: 'onboarding', initialStep: 0 });
     } else {
@@ -383,9 +385,29 @@ export default function App() {
     notify('Signed out');
   };
 
+  // Marks onboarding complete on the server and refreshes the local
+  // session so the profile reflects the new database status.
+  const handleCompleteOnboarding = async () => {
+    if (!session) return;
+    try {
+      const { profile } = await atelierApi.completeOnboarding();
+      setSession((prev) =>
+        prev ? { ...prev, profile } : prev,
+      );
+    } catch (err) {
+      throw err instanceof Error ? err : new Error('Unable to complete onboarding.');
+    }
+  };
+
   const requireAuthAction = (): boolean => {
     if (!session) {
       setShowAuthModal(true);
+      return false;
+    }
+    // Users whose database onboarding status is incomplete are directed
+    // back to onboarding when they attempt a protected action.
+    if (session.profile.onboardingCompleted === false) {
+      setProfileSetupModal({ open: true, mode: 'onboarding', initialStep: 0 });
       return false;
     }
     return true;
@@ -1259,6 +1281,7 @@ export default function App() {
             setProfileSetupModal((prev) => ({ ...prev, open: false }))
           }
           onSaveProfile={handleUpdateMyProfile}
+          onComplete={handleCompleteOnboarding}
         />
       )}
 

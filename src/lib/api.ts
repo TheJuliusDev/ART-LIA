@@ -284,6 +284,11 @@ export const atelierApi = {
       body: JSON.stringify(patch),
     }),
 
+  completeOnboarding: () =>
+    apiFetch<{ profile: Profile }>('/api/profiles/me/onboarding/complete', {
+      method: 'POST',
+    }),
+
   createAchievement: (payload: Partial<Achievement>) =>
     apiFetch<{ achievement: Achievement; profile: Profile }>(
       '/api/profiles/me/achievements',

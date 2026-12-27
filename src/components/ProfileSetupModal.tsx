@@ -35,6 +35,9 @@ interface ProfileSetupModalProps {
   catalog: AtelierCatalog;
   onClose: () => void;
   onSaveProfile: (patch: Partial<Profile>) => Promise<void>;
+  // Called after a successful save in onboarding mode so the app can mark
+  // onboarding as completed against the user's database record.
+  onComplete?: () => Promise<void>;
 }
 
 const STEPS = [
@@ -99,6 +102,7 @@ export function ProfileSetupModal({
   catalog,
   onClose,
   onSaveProfile,
+  onComplete,
 }: ProfileSetupModalProps) {
   const [step, setStep] = useState(initialStep);
 
@@ -424,6 +428,19 @@ export function ProfileSetupModal({
         experiences,
         creativeNotes: creativeNotes.trim(),
       });
+      if (mode === 'onboarding' && onComplete) {
+        try {
+          await onComplete();
+        } catch (err) {
+          setStep(0);
+          setError(
+            err instanceof Error
+              ? err.message
+              : "We couldn't save your information. Your progress hasn't been marked as complete.",
+          );
+          return;
+        }
+      }
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save profile.');

@@ -103,6 +103,10 @@ export interface Profile {
   followingCount: number;
   achievements: Achievement[];
   profileCompleted?: boolean;
+  // Server/database-backed onboarding completion status. Absent/undefined is
+  // treated as "completed" for legacy profiles so returning users are never
+  // forced back into onboarding; new sign-ups explicitly start as false.
+  onboardingCompleted?: boolean;
   feedPreferences?: UserFeedPreferences;
   avatarPublicId?: string;
   coverPublicId?: string;

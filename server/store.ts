@@ -76,6 +76,7 @@ interface ProfileRecord {
   followingCount: number;
   avatarPublicId?: string;
   coverPublicId?: string;
+  onboardingCompleted?: boolean;
   createdAt: string;
 }
 
@@ -1595,6 +1596,10 @@ class AtelierStore {
       toolItems,
       achievements,
       profileCompleted,
+      // Database-backed onboarding status. Records created before this field
+      // existed (seed/demo/legacy users) default to completed so returning
+      // users are never sent through onboarding unnecessarily.
+      onboardingCompleted: raw.onboardingCompleted ?? true,
       feedPreferences,
     };
   }
@@ -1894,6 +1899,7 @@ class AtelierStore {
       creativeNotes: '',
       followerCount: 0,
       followingCount: 0,
+      onboardingCompleted: false,
       createdAt: new Date().toISOString(),
     };
 
@@ -2070,6 +2076,20 @@ class AtelierStore {
       token: created.token,
       isNewRegistration: true,
     };
+  }
+
+  // Marks onboarding as completed for a profile. Returns the updated
+  // hydrated profile. Only the profile itself is touched; other profile
+  // fields are preserved (Google metadata is never overwritten).
+  completeOnboarding(
+    profileId: string,
+  ): { profile: Profile } | { error: string } {
+    const raw = this.db.profiles.find((p) => p.id === profileId);
+    if (!raw) return { error: 'Profile not found.' };
+    raw.onboardingCompleted = true;
+    this.save();
+    const profile = this.hydrateProfile(raw);
+    return { profile };
   }
 
   login(
